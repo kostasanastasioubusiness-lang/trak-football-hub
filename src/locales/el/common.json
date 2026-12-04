@@ -179,5 +179,12 @@
   "noReportYet": "No report yet.",
   "reportOn": "Report, {{date}}",
   "overall": "Overall",
-  "readYourReport": "Read your report"
+  "readYourReport": "Read your report",
+  "yourEvents": "το πρόγραμμά σου",
+  "nothingPlannedYet": "Τίποτα προγραμματισμένο ακόμα.",
+  "previousMonth": "Προηγούμενος μήνας",
+  "nextMonth": "Επόμενος μήνας",
+  "todayWord": "σήμερα",
+  "thisEvent": "αυτή τη δραστηριότητα",
+  "eventGone": "Αυτή η δραστηριότητα δεν είναι πια στο πρόγραμμά σου."
 }

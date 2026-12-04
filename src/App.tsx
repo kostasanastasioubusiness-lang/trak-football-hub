@@ -63,6 +63,7 @@ const PlayerFeedback = lazy(() => import("./pages/player/PlayerFeedback"));
 const FamilyReport = lazy(() => import("./pages/FamilyReport"));
 const PlayerSeason = lazy(() => import("./pages/player/PlayerSeason"));
 const PlayerFrameObjectives = lazy(() => import("./pages/player/PlayerFrameObjectives"));
+const PlayerFrameEvents = lazy(() => import("./pages/player/PlayerFrameEvents"));
 const DetailOverListCheck = lazy(() => import("./pages/player/DetailOverListCheck"));
 const HowTrakWorks = lazy(() => import("./pages/HowTrakWorks"));
 
@@ -172,7 +173,7 @@ const App = () => (
             {/* TRAK-695: with the academy's player_frame switch on, a section's route is the new frame's section (PlayerSection);
                 off, Home, Matches and Profile are today's pages, and the new sections open Home. */}
             <Route path="/player/home" element={<RouteGuard allowedRole="player"><PlayerSection framed={<PlayerFrameHome />}><PlayerHome /></PlayerSection></RouteGuard>} />
-            <Route path="/player/events" element={<RouteGuard allowedRole="player"><PlayerSection /></RouteGuard>} />
+            <Route path="/player/events/:id?" element={<RouteGuard allowedRole="player"><PlayerSection framed={<PlayerFrameEvents />} /></RouteGuard>} />
             <Route path="/player/development" element={<RouteGuard allowedRole="player"><PlayerSection /></RouteGuard>} />
             <Route path="/player/development/objectives/:id?" element={<RouteGuard allowedRole="player"><PlayerSection framed={<PlayerFrameObjectives />} /></RouteGuard>} />
             <Route path="/player/stats" element={<RouteGuard allowedRole="player"><PlayerSection /></RouteGuard>} />

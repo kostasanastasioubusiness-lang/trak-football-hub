@@ -252,3 +252,9 @@ export function isChanged(event: PlayerEvent, seen: Record<string, number>): boo
   const baseline = seen[event.id]
   return baseline !== undefined && event.sequence > baseline
 }
+
+/** TRAK-699: the Events section's Coming up, from a list read from today on (soonest first): the next `count` events,
+ *  leaving out cancelled ones (the week strip and the month still show them, struck through). */
+export function comingUp<T extends Pick<PlayerEvent, 'status'>>(events: T[], count = 5): T[] {
+  return events.filter(event => event.status !== 'cancelled').slice(0, count)
+}

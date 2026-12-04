@@ -179,5 +179,12 @@
   "noReportYet": "No report yet.",
   "reportOn": "Report, {{date}}",
   "overall": "Overall",
-  "readYourReport": "Read your report"
+  "readYourReport": "Read your report",
+  "yourEvents": "your events",
+  "nothingPlannedYet": "Nothing planned yet.",
+  "previousMonth": "Previous month",
+  "nextMonth": "Next month",
+  "todayWord": "today",
+  "thisEvent": "this event",
+  "eventGone": "This event isn't in your schedule any more."
 }
