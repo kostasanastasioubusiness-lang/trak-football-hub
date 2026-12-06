@@ -15,7 +15,7 @@ import { ParentConsentWatcher } from "@/components/parent/ParentConsentWatcher";
 import { CoachLayout } from "@/components/coach/CoachLayout";
 import { FamilyFrame } from "@/components/trak/FamilyFrame";
 import { PlayerSection } from "@/components/player/PlayerFrame";
-import { OldEventLink, OldPlayerLink } from "@/components/player/OldPlayerLink";
+import { OldEventLink, OldPlayerLink, OldReportLink } from "@/components/player/OldPlayerLink";
 import { CoachFrame } from "@/components/coach/CoachFrame";
 import { OldLog } from "@/components/coach/OldLog";
 import { COACH_HOW_PATH } from "@/lib/coach-places";
@@ -70,6 +70,7 @@ const FamilyReport = lazy(() => import("./pages/FamilyReport"));
 const PlayerSeason = lazy(() => import("./pages/player/PlayerSeason"));
 const PlayerFrameObjectives = lazy(() => import("./pages/player/PlayerFrameObjectives"));
 const PlayerFrameReports = lazy(() => import("./pages/player/PlayerFrameReports"));
+const PlayerFullReport = lazy(() => import("./pages/player/PlayerFullReport"));
 const DetailOverListCheck = lazy(() => import("./pages/player/DetailOverListCheck"));
 const HowTrakWorks = lazy(() => import("./pages/HowTrakWorks"));
 
@@ -113,8 +114,6 @@ const CoachSentTasks = lazy(() => import("./pages/coach/CoachSentTasks"));
 const CoachGame =lazy(() => import("./pages/coach/CoachGame"));
 const CoachEvent = lazy(() => import("./pages/coach/CoachEvent"));
 const CoachTraining = lazy(() => import("./pages/coach/training/CoachTraining"));
-const CoachRecognition = lazy(() => import("./pages/coach/CoachRecognition"));
-const CoachAwardPlayer = lazy(() => import("./pages/coach/CoachAwardPlayer"));
 const ParentAlerts = lazy(() => import("./pages/parent/ParentAlerts"));
 const ClubHome = lazy(() => import("./pages/club/ClubHome"));
 const ClubSquads = lazy(() => import("./pages/club/ClubSquads"));
@@ -185,6 +184,8 @@ const App = () => (
             {/* TRAK-700: Development opens on Reports. Shown in place, not redirected: a change of address closes More. */}
             <Route path="/player/development" element={<RouteGuard allowedRole="player"><PlayerSection framed={<PlayerFrameReports />} /></RouteGuard>} />
             <Route path="/player/development/reports/:id?" element={<RouteGuard allowedRole="player"><PlayerSection framed={<PlayerFrameReports />} /></RouteGuard>} />
+            {/* TRAK-764: a report's Full report, the coach's report as sent, in the look. */}
+            <Route path="/player/development/reports/:id/full" element={<RouteGuard allowedRole="player"><PlayerSection framed={<PlayerFullReport />} /></RouteGuard>} />
             <Route path="/player/development/objectives/:id?" element={<RouteGuard allowedRole="player"><PlayerSection framed={<PlayerFrameObjectives />} /></RouteGuard>} />
             <Route path="/player/stats" element={<RouteGuard allowedRole="player"><PlayerSection framed={<PlayerFrameStats />} /></RouteGuard>} />
             <Route path="/player/card" element={<RouteGuard allowedRole="player"><PlayerSection framed={<PlayerFrameCard />} /></RouteGuard>} />
@@ -194,6 +195,8 @@ const App = () => (
             <Route path="/player/event/:id" element={<RouteGuard allowedRole="player"><OldEventLink><PlayerEvent /></OldEventLink></RouteGuard>} />
             <Route path="/player/calendar" element={<RouteGuard allowedRole="player"><OldPlayerLink to="/player/events"><PlayerCalendar /></OldPlayerLink></RouteGuard>} />
             <Route path="/player/profile" element={<RouteGuard allowedRole="player"><PlayerSection framed={<PlayerFrameProfile />}><PlayerProfilePage /></PlayerSection></RouteGuard>} />
+            {/* TRAK-765: Profile's own pages (Calendar, Language, Notifications, Account) in the player look. */}
+            <Route path="/player/profile/:page" element={<RouteGuard allowedRole="player"><PlayerSection framed={<PlayerFrameProfile />} /></RouteGuard>} />
             {/* TRAK-398: the player's My season page, opened from the Home card. */}
             <Route path="/player/season" element={<RouteGuard allowedRole="player"><OldPlayerLink to="/player/development/objectives"><PlayerSeason /></OldPlayerLink></RouteGuard>} />
             {/* TRAK-696: a test list for the detail-over-list spec, until slice 6 (TRAK-704) moves it onto Events. */}
@@ -202,7 +205,7 @@ const App = () => (
             {/* TRAK-440 (Imad, 11 Nov): Card left the bar; it becomes part of Profile (TRAK-441, slice 6). The parked card (TRAK-30) has no address. */}
             <Route path="/player/evolution" element={<Navigate to="/player/profile" replace />} />
             <Route path="/player/feedback/:assessmentId" element={<RouteGuard allowedRole="player"><PlayerFeedback /></RouteGuard>} />
-            <Route path="/player/report/:evaluationId" element={<RouteGuard allowedRole="player"><OldPlayerLink to={p => `/player/development/reports/${encodeURIComponent(p.evaluationId ?? '')}`}><FamilyReport as="player" /></OldPlayerLink></RouteGuard>} />
+            <Route path="/player/report/:evaluationId" element={<RouteGuard allowedRole="player"><OldReportLink><FamilyReport as="player" /></OldReportLink></RouteGuard>} />
             <Route path="/player/trainings" element={<RouteGuard allowedRole="player"><OldPlayerLink to="/player/events"><TrainingsPage role="player" /></OldPlayerLink></RouteGuard>} />
             </Route>
 
@@ -241,8 +244,9 @@ const App = () => (
             <Route path="/coach/quick-assess" element={<RouteGuard allowedRole="coach"><Navigate to="/coach/assess" replace /></RouteGuard>} />
             {/* TRAK-368: a player's page is in Squad now, with their whole history; old links and bookmarks land there. */}
             <Route path="/coach/player/:id" element={<PlayerPageMoved />} />
-            <Route path="/coach/recognition" element={<RouteGuard allowedRole="coach"><ParkedScreen><CoachRecognition /></ParkedScreen></RouteGuard>} />
-            <Route path="/coach/award" element={<RouteGuard allowedRole="coach"><ParkedScreen><CoachAwardPlayer /></ParkedScreen></RouteGuard>} />
+            {/* TRAK-745: awards are given from Create now; the September screens' old addresses lead to Home. */}
+            <Route path="/coach/recognition" element={<Navigate to="/coach/home" replace />} />
+            <Route path="/coach/award" element={<Navigate to="/coach/home" replace />} />
             <Route path="/coach/schedule" element={<RouteGuard allowedRole="coach"><ParkedScreen unless="events"><CoachSchedule /></ParkedScreen></RouteGuard>} />
             {/* TRAK-689: an event's own page (one that is neither a match nor a training), where its details are filled in. */}
             <Route path="/coach/events/:eventId" element={<RouteGuard allowedRole="coach"><ParkedScreen unless="events"><CoachEvent /></ParkedScreen></RouteGuard>} />

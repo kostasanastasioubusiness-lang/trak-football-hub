@@ -1,12 +1,13 @@
 import { createContext, Suspense, useCallback, useContext, useEffect, useLayoutEffect, useState, type ReactNode } from 'react'
 import { Link, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { CalendarDays, ChartColumn, ChevronLeft, ChevronRight, Ellipsis, House, IdCard, TrendingUp, UserRound, type LucideIcon } from 'lucide-react'
+import { CalendarDays, ChartColumn, ChevronLeft, ChevronRight, Ellipsis, House, IdCard, UserRound, type LucideIcon } from 'lucide-react'
 import { useAuth } from '@/contexts/AuthContext'
 import { SidebarRail } from '@/components/arc/blocks/sidebar-rail/sidebar-rail'
 import { GlassTabBar } from '@/components/arc/glass-tabbar/glass-tabbar'
 import { BottomSheet } from '@/components/arc/bottom-sheet/bottom-sheet'
 import { Avatar } from '@/components/arc/avatar/avatar'
 import { PitchIcon } from '@/components/icons/PitchIcon'
+import { PlayerRunIcon } from '@/components/icons/PlayerRunIcon'
 import { PageTitle } from '@/components/coach/PageTop'
 import { PlayerHomeBell } from '@/components/player/PlayerAlertsBell'
 import { FamilyLook, useFamilyAcademy, type FramePage } from '@/components/trak/FamilyFrame'
@@ -35,11 +36,12 @@ export type PlayerSectionId = 'home' | 'events' | 'development' | 'matches' | 's
 
 type Section = { id: PlayerSectionId; path: string; word: 'home' | 'events' | 'development' | 'matches' | 'stats' | 'myCard' | 'profile'; Icon: LucideIcon | typeof PitchIcon }
 
-/** The seven sections, in the menu's order. Matches keeps Trak's pitch (TRAK-265) and Events its calendar. */
+/** The seven sections, in the menu's order. Matches keeps Trak's pitch (TRAK-265) and Events its calendar;
+ *  Development is a little player running onto the ball (TRAK-766). */
 export const PLAYER_SECTIONS: Section[] = [
   { id: 'home', path: '/player/home', word: 'home', Icon: House },
   { id: 'events', path: '/player/events', word: 'events', Icon: CalendarDays },
-  { id: 'development', path: '/player/development', word: 'development', Icon: TrendingUp },
+  { id: 'development', path: '/player/development', word: 'development', Icon: PlayerRunIcon },
   { id: 'matches', path: '/player/matches', word: 'matches', Icon: PitchIcon },
   { id: 'stats', path: '/player/stats', word: 'stats', Icon: ChartColumn },
   { id: 'card', path: '/player/card', word: 'myCard', Icon: IdCard },
@@ -119,20 +121,21 @@ export function PlayerFrame() {
   // bar's glass, scrims, badges) their dark set; Tailwind's dark: needs .dark, untouched.
   // The Application theme (Profile, src/lib/player-theme.ts) chooses which dark: Trak, the default, is dark Pine as
   // TRAK-723 planned it (.trak-pine); Next-gen, Hellenic Olympic and Gold are .trak-nextgen, the last two with data-palette.
-  // Light, chosen beside it in Profile (TRAK-754), turns the look's dark colours off; the rest of the look stays.
+  // Light, chosen beside it in Profile (TRAK-754): with Trak it is the same Pine look in day colours (TRAK-762, Imad,
+  // 5 Dec: .trak-pine with data-theme="light"); with the other themes it turns the look's dark colours off.
   const look = useFeature('player_look')
   const palette = usePlayerPalette()
   const playerTheme = usePlayerTheme()
-  const dark = look && playerTheme === 'dark'
+  const mode = !look ? null : playerTheme === 'dark' ? 'dark' : palette === 'trak' ? 'light' : null
   useLayoutEffect(() => {
-    if (!dark) return
+    if (!mode) return
     const root = document.documentElement
     const theme = palette === 'trak' ? 'trak-pine' : 'trak-nextgen'
     root.classList.add(theme)
-    root.dataset.theme = 'dark'
+    root.dataset.theme = mode
     if (palette === 'hellenic' || palette === 'gold') root.dataset.palette = palette
     return () => { root.classList.remove(theme); delete root.dataset.theme; delete root.dataset.palette }
-  }, [dark, palette])
+  }, [mode, palette])
   // TRAK-726: in the look the frame carries the player: his shirt number (the badge), squad and academy, and in More his
   // latest level and position. Read only where the look is on.
   const shirt = usePlayerShirt(look ? user?.id : undefined).data

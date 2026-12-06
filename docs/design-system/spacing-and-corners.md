@@ -12,13 +12,59 @@ Four sizes. Round things (avatars, pills, dots) stay round.
 | Size | Used for | Tailwind | CSS token |
 |---|---|---|---|
 | 16 px | Cards, sheets, panels, menus | `rounded-2xl` (`rounded-3xl` is also 16 px) | `--radius-panel`, `--radius-surface` |
-| 12 px | Boxes, inputs and buttons inside a card; list rows | `rounded-xl`, `rounded-lg`, `rounded-md` | `--radius-control`, `--radius` |
+| 12 px | Boxes, inputs and buttons inside a card (unless they sit 8 px or less from the card's edge: see below); list rows | `rounded-xl`, `rounded-lg`, `rounded-md` | `--radius-control`, `--radius` |
 | 8 px | Small labels and chips | `rounded-sm` | |
 | 4 px | Tiny things: checkboxes, small marks | `rounded` | |
 
 - Thin bars and chart keys (2 px tall or wide) may use 2 px.
-- No one-off sizes such as `rounded-[14px]`. Use the nearest size above.
+- No one-off sizes such as `rounded-[14px]`. Use the nearest size above (except a corner worked out by the rule below).
 - A button joined to another (split button) keeps the outer corners at 12 px and squares the inner ones.
+
+### A shape close inside a card follows the card's corner
+
+Set by Imad on 5 Dec 2026 (TRAK-758, TRAK-759). When a rounded shape sits 8 px or less from the edge of the
+card, menu or panel around it, the same corner on both would leave an even gap on the sides but a wider one in
+the corner. So the inner corner follows the outer one:
+
+- **Inner corner = outer corner − border − padding.** E.g. a card of 16 px with a 1 px border and 5 px of
+  padding: 16 − 1 − 5 = 10 px.
+- **Never below half the outer corner.**
+- **Only within 8 px of the edge.** A button further in keeps 12 px.
+- **Pills stay pills.**
+
+| Where | Outer / border / padding | Inner | CSS token |
+|---|---|---|---|
+| The items in a menu, and their highlight: Dropdown menu, ButtonGroup's overflow menu, SplitButton's menu, PageHeader's menu, TimePicker, Combobox | 16 / 1 / 5 | 10 px | `--radius-menu-item` |
+| Select's items | 16 / 1 / 6 | 9 px | `--radius-select-item` |
+| Segmented control: buttons and the moving highlight (TRAK-760) | 12 / 1 / 3 | 8 px | from `--radius-control` |
+| Tabs: tabs and their highlight; the scroll arrows sit on the border | 12 / 1 / 4; 12 / 1 / 0 | 7 px; 11 px | from `--radius-control` |
+| Team switcher: rows, highlight and footer buttons | 16 / 1 / 4 | 11 px | `--row-radius`, from `--radius-panel` |
+| Squad list person rows | 16 / 1 / 8 | 8 px (7, floored) | from `--radius-panel` |
+| Alerts list at 380 px and below | 16 / 1 / 5 | 10 px | from `--radius-panel` |
+| Create menu (the + that opens into a menu) items | 24 / 1 / 6 | 17 px | `--morph-item-radius` |
+| Number field steppers, ButtonGroup's highlight | already outer − inset − 1 | floor added | from `--radius-control` |
+
+- The week picker's day buttons, time slots and empty box take the theme's control corner (`--radius-control`), so they are
+  never rounder than their card.
+- The Settings save bar is a pill, so its Discard and Save buttons are pills.
+
+One-off places (TRAK-761):
+
+| Where | Outer / border / gap | Inner |
+|---|---|---|
+| Season plan › formation › View (Pitch / List) | 12 / 2 / 2 | 8 px (`rounded-sm`) |
+| Drill card bookmark (Drill Library, club drills) | 16 / 1 / 5; on a tablet 16 / 1 / 7 | 10 px (`rounded-[10px]`); 8 px (`tablet:rounded-sm`) |
+| Row links in a list (player Matches, family Events, previous matches): the focus ring | 16 / 1 / 0 | 15 px (`rounded-2xl-inset`: Next-gen 7, Hellenic and Gold 9) |
+
+- A corner worked out by this rule may be written as `rounded-[Npx]`, with the sum in a comment beside it. It is
+  the one exception to "no one-off sizes".
+- Round buttons near a box's corner sit 8 px or more from its edges, so the rule doesn't apply to them: the clear (×)
+  button in the Squad search, the open select list's close circle (24 px, drawn inside its 36 px hit area) and the
+  close button in the open Create menu.
+
+The tokens are worked out from `--radius-panel` on each `.arc` element, so a theme with smaller corners
+(Next-gen 8 px: 4 px; Hellenic and Gold 10 px: 5 px) gets its own result, the floor included. Use a token,
+never a number in a component's file.
 
 ## Spacing
 
@@ -37,10 +83,9 @@ Arc components use the `--space-*` tokens in `src/components/arc/arc-theme.css` 
 ## Not covered
 
 - The team-kit designer (`src/components/trak/kits/*.css`) keeps its own dark design.
-- The segmented buttons' inner highlight follows its outer corner.
 
 ## Where the sizes live
 
-- `src/components/arc/arc-theme.css`: `--radius-*` and `--space-*`.
+- `src/components/arc/arc-theme.css`: `--radius-*` (including `--radius-menu-item` and `--radius-select-item`) and `--space-*`.
 - `src/index.css`: `--radius` (12 px).
 - `tailwind.config.ts`: `rounded-md` and `rounded-3xl` overrides.

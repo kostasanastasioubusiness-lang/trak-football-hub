@@ -2,8 +2,8 @@
 -- (Imad's live look on Trak Test Academy). Until now 'player_frame' was on for Trak Test Academy only (20261202190000).
 -- Step 1 (#918) already sends every old player link to its place in the frame.
 --
--- The trigger that gives a new academy its switches (last redefined in 20261204100000) now gives it player_frame too,
--- and every existing academy is switched on once here. 'player_look' stays out: TRAK-738 turns it on after this.
+-- The trigger that gives a new academy its switches (last redefined in 20261206085000, which added awards) now gives
+-- it player_frame too, and every existing academy is switched on once here. 'player_look' stays out: TRAK-738 turns it on after this.
 --
 --   way back for one academy:  DELETE FROM public.academy_features WHERE organization_id = '<academy id>' AND feature = 'player_frame';
 
@@ -15,7 +15,7 @@ AS $$
 BEGIN
   INSERT INTO public.academy_features(organization_id, feature)
   SELECT NEW.id, f FROM unnest(ARRAY['events', 'games', 'training', 'family_look', 'season_plan', 'tasks', 'announcements', 'squad_grid',
-                                     'player_frame']) f
+                                     'awards', 'player_frame']) f
   ON CONFLICT DO NOTHING;
   RETURN NULL;
 END;
