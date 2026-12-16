@@ -8,7 +8,7 @@ Read the assigned issue’s current description and relevant requirements in
 [MVP Requirements](MVP%20Requirements). Fetch comments only to resolve a
 specific missing fact; follow links on demand instead of loading their history.
 The first real-child pilot is two weeks of one U16 squad, testing coach and
-player use cases only (C1–C12, P1–P10) with IDP assessment and Play It Right
+player use cases only (C1–C6, C8–C12, P1–P10) with IDP assessment and Play It Right
 homework. It requires J4–J9 and G1–G7; J1–J3 are onboarding, done once before
 Session 1 and not tested. A configured date never admits children. [PILOT-INDEX](docs/use-cases/PILOT-INDEX.md) separates required scope
 from recorded deployment evidence.

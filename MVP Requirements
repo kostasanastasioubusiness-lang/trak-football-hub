@@ -33,7 +33,7 @@ the ground, during and right after training. Run B tests the player use cases
 on the players' own phones, after Run A is complete, so it sees what the coach
 did. A Trak observer attends every run with that session's checklist.
 
-**Tested:** coach use cases C1–C12 and player use cases P1–P10, on the deployed
+**Tested:** coach use cases C1–C6 and C8–C12 and player use cases P1–P10, on the deployed
 build. **Not tested:** parents, academy administration, onboarding (admission,
 consent and activation, the former J1–J3), and player gamification.
 
@@ -49,7 +49,7 @@ and a sent report on their report page. Nothing in the pilot depends on a
 parent acting, and no parent screen is tested.
 
 The pilot runs one IDP cycle compressed into two weeks: observe, baseline,
-priorities, Play It Right homework from the squad and player assessment,
+priorities, homework from each player's assessment,
 evidence and reflection, review, report.
 
 ## Individual Development Plan
@@ -70,7 +70,7 @@ Custom, every 6 weeks.
 | Player self-reflection | In the week before each report day: a word for each open objective, what went best and what was hard, and what to work on next (where to play next for U12 and younger). The report opens once it is sent. It reaches the player and their coach only; parents see the player's word on each objective, in the report | Built (B3, TRAK-818–821) |
 | Review dialogue | A short coach–player talk offline; the coach then updates the objectives (Met, or a new one) | Built |
 | Priorities in training | Training plans from the Drill Library around the objectives, answered Got it | Built |
-| Psychological and social practice | Play It Right homework from the assessment | To build (B1, B2) |
+| Psychological and social practice | Play It Right homework from the assessment | To build (B1) |
 
 Not in the pilot: the lifestyle and academics score, multidisciplinary
 sign-off, the pathway signal, bio-band groups, the position log and unit
@@ -116,9 +116,6 @@ a pass.
   growth stage in the private note; nobody left unassessed.
 - **C6 Set IDP priorities:** 1–2 objectives per player, each observable in a
   session.
-- **C7 Squad assessment to squad homework:** the coach reads the squad average
-  band per rating band (B2) and sends the squad one Play It Right homework
-  (B1).
 - **C8 Player assessment to player homework:** on report day, a rating band
   rated Developing or Difficult can come with one homework: a home drill for
   Technical, Tactical or Physical, a Play It Right part for Attitude, or the
@@ -165,7 +162,7 @@ between sessions, but each Run B tests its flow at least once.
 |---|---|---|---|
 | Week 1, Session 1 | Plan and observe | C1, C2, C3 (plans for Sessions 1–2), C4; observe without scoring | P1, P2, P3, P7 (welcome announcement) |
 | Week 1, Session 2 | Baseline | C4, C5, C6 | P4, P5 |
-| Week 1, Session 3 | Homework | C4, C7, C8, C3 (week-2 plans around the priorities) | P6, P2 |
+| Week 1, Session 3 | Homework | C4, C8, C3 (week-2 plans around the priorities) | P6, P2 |
 | Week 2, Session 4 | Evidence | C4, C9, C8 (second homework where an area is still 0–4) | P9, P8, P6 |
 | Week 2, Session 5 | Review | C4, C10 (5–10 minutes with at least 6 players; the rest before Session 6) | P5 (updated), P7 |
 | Week 2, Session 6 | Report | C4, C11 | P10 |
@@ -196,13 +193,10 @@ Sportsmanship, Training Conduct, Match Day and Off the Field. It sits in the
 redesigned player app's Development tab, and no coach sees any of it (Kostas,
 5 Dec). The pilot sets it as homework:
 
-- **Squad homework (C7):** after the baseline, the squad gets one Play It Right
-  homework. Off the Field is available as squad homework only.
 - **Player homework (C8):** on report day, a player with Attitude rated
   Developing or Difficult can get one Play It Right part as homework.
 - **Size and limits:** one homework is 5 "make the call" moments from one part,
-  due by the next session; at most two homework items a week per player, squad
-  and player homework together.
+  due by the next session; at most two homework items a week per player.
 - **Privacy:** the player's answers stay private. The coach sees only whether
   the player tapped Done on the homework card, as with any task.
 - Technical, Tactical and Physical get no Play It Right homework; when one is
@@ -224,7 +218,6 @@ story and as the full report. J7 counts assessment and report opens.
 | Squad objectives, published sessions, shared training plan | Yes | Yes | Yes |
 | Scores, bands, own objectives and progress | Yes | Own | No |
 | Private note, including growth stage and evidence | Its coach | No | No |
-| Squad average per rating band (B2) | Yes | No | No |
 | Reflection (B3) | The player's coach | Own | No |
 | Homework set and Done | Yes, by name | Own | No |
 | Play It Right answers | Never | Own | No |
@@ -236,12 +229,10 @@ Each is a small change to existing features, with its own issue and PR, and
 is rehearsed on the deployed build with a synthetic U16 squad before Session 1.
 
 - **B1 Play It Right homework task (first used in Session 3):** a task whose
-  card opens one Play It Right part, sent to a player or the squad and answered
+  card opens one Play It Right part, sent to a player and answered
   Done. `trak_tasks` already has `source_type`/`source_id` for the object a
   player opens from the card; this adds a source. The coach sees Done, never
   the answers.
-- **B2 Squad average per rating band (Session 3):** on the coach's Squad page,
-  each rating band's average over the squad's latest assessments. Coach only.
 - **B3 Player self-reflection (Session 4):** asked on Home in the week before a
   report day (built, TRAK-818–821). What the player writes reaches the player
   and their coach only; parents see the player's word on each objective, in the
@@ -249,7 +240,10 @@ is rehearsed on the deployed build with a synthetic U16 squad before Session 1.
 - **B4 Homework in the report (Session 6):** homework done out of set for the
   report's period.
 
-The rubric, growth stage and two-week rhythm need no build.
+The rubric, growth stage and two-week rhythm need no build. B2 (a squad average
+per rating band) and C7 (squad homework) were dropped on 16 December 2026 to
+match the IDP v7 design, which leaves both out
+(`docs/superpowers/specs/2026-12-14-idp-v7-design.md`, Non-goals).
 
 ## Switches for the pilot academy
 
@@ -393,8 +387,8 @@ links for relatives (TRAK-140) are not built.
 
 ### J9 — Play It Right homework
 
-The squad assessment and each player's assessment lead to Play It Right
-homework, set by the coach (C7, C8), done by the player and marked Done (P6),
+Each player's assessment can lead to Play It Right homework, set by the coach
+(C8), done by the player and marked Done (P6),
 counted in J7 and the report (B4). The coach never sees the player's answers.
 
 ## Guarantees
@@ -480,7 +474,7 @@ completes Run A within 30 minutes of the end of training.
 
 Real children join only when every gate passes and a founder majority says go:
 
-1. B1–B4 are merged, and a one-day dry run of Sessions 1–6 passes on the
+1. B1, B3 and B4 are merged, and a one-day dry run of Sessions 1–6 passes on the
    deployed build with a synthetic U16 squad.
 2. G1, G3, G4 and the Play It Right privacy rule pass against the deployed
    backend.
