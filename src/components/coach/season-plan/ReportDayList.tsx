@@ -51,17 +51,16 @@ export function RingFace({ id, name, state, open = false }: { id: string; name: 
   </span>
 }
 
-/** The band chip, with an arrow when it moved against last time; none in stages (TRAK-813: stages have no band). */
+/** The band, with an arrow when it moved against last time; none in stages (TRAK-813: stages have no band).
+ *  TRAK-956 (avoid list, Kostas 18 Dec "not a fan of the pill"): the plain word in ink, no pill, dot or tint. */
 export function BandChip({ ratings, scheme, move = null }: { ratings: Ratings; scheme: Scheme; move?: number | null }) {
   const { t } = useTranslation()
   if (scheme.scale === 'stages') return null
   const band = bandOf(ratings, scheme)
-  return <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs"
-    style={{ color: 'rgb(var(--t-ink))', background: band.bg, border: `1px solid ${band.border}` }}>
-    <span aria-hidden="true" className="size-1.5 rounded-full" style={{ background: band.color }} />
+  return <span className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-ink">
     {bandWord(band.word)}
-    {move !== null && move > 0 && <><ArrowUp size={12} aria-hidden="true" /><span className="sr-only">{t('seasonPlan:rdUpBand')}</span></>}
-    {move !== null && move < 0 && <><ArrowDown size={12} aria-hidden="true" /><span className="sr-only">{t('seasonPlan:rdDownBand')}</span></>}
+    {move !== null && move > 0 && <><ArrowUp size={14} aria-hidden="true" className="text-ink-2" /><span className="sr-only">{t('seasonPlan:rdUpBand')}</span></>}
+    {move !== null && move < 0 && <><ArrowDown size={14} aria-hidden="true" className="text-ink-2" /><span className="sr-only">{t('seasonPlan:rdDownBand')}</span></>}
   </span>
 }
 

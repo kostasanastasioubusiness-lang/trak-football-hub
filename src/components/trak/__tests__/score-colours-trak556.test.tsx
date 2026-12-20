@@ -52,12 +52,13 @@ describe('TRAK-556: one score, one colour', () => {
     expect(words).toEqual(INK_WORDS)
   })
 
-  it("the coach's assessment card shows its overall band in the band's pill (TRAK-557)", () => {
+  // TRAK-956 (avoid list, Kostas 18 Dec): the band was a tinted pill (TRAK-557); it is now the plain word, no pill.
+  it("the coach's assessment card shows its overall band as the plain word, with no pill (TRAK-557, TRAK-956)", () => {
     const { container } = render(<MemoryRouter><CoachAssessmentCard assessment={{ id: 'as-557', created_at: '2026-11-22T10:00:00Z',
       published_at: '2026-11-22T10:00:00Z', work_rate: 8, tactical: 8, attitude: 8, technical: 8, physical: 8, coachability: 7 }} /></MemoryRouter>)
-    const pills = [...container.querySelectorAll<HTMLElement>('span[style*="background"]')].filter(el => el.textContent === 'Good')
-    const css = (c: string) => c.startsWith('#') ? rgb(c) : c // jsdom keeps a border's hex as written
-    expect(pills.map(el => [css(el.style.background || el.style.backgroundColor), css(el.style.borderColor)])).toEqual([[rgb('#DCFCE7'), rgb('#15803D')]])
+    const words = [...container.querySelectorAll<HTMLElement>('span')].filter(el => el.textContent === 'Good')
+    expect(words.length).toBeGreaterThan(0)
+    expect([...container.querySelectorAll<HTMLElement>('span[style*="background"]')].filter(el => el.textContent === 'Good')).toEqual([])
   })
 
   it("a band's pill keeps its band's colour, with white words on violet and crimson", () => {

@@ -49,7 +49,8 @@ export function BandChip({ band, move = 0, waiting = false, staged = false }: { 
   // TRAK-814: stages have no overall band, so a U12 player assessed in stages is not "Not assessed".
   if (!config && staged) return null;
   if (!config) return <span className={styles.chip} data-empty="" data-tone="neutral">{t("coachSquad:notAssessed")}</span>;
-  return <span className={styles.chip} style={{ background: config.bg, borderColor: config.border, color: config.text }}>
+  // TRAK-956 (avoid list): the band is the plain word in ink, with its arrow; no tinted pill. Waiting and Not assessed keep theirs.
+  return <span className={styles.band}>
     {bandWord(config.word)}
     {move === 1 && <ArrowUp size={12} strokeWidth={2.2} aria-label={t("coachSquad:up")} />}
     {move === -1 && <ArrowDown size={12} strokeWidth={2.2} aria-label={t("coachSquad:down")} />}
