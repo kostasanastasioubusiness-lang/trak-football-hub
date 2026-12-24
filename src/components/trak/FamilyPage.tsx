@@ -4,10 +4,10 @@ import { ChevronRight } from 'lucide-react'
 import { TOP_BAR } from '@/components/arc/blocks/sidebar-rail/sidebar-rail'
 import { PageHeader } from '@/components/arc/blocks/page-header/page-header'
 import { ArcProvider } from '@/components/arc/lib/arc-provider'
-import { Breadcrumb } from '@/components/arc/breadcrumb/breadcrumb'
 import { useSideMenuScreen } from '@/lib/side-menu-screen'
 import { useFrameTrail } from './FamilyFrame'
 import { RowButton } from '@/components/trak/standard'
+import { BackTrail } from '@/components/trak/standard/BackTrail'
 
 /* TRAK-441 slices 5 and 6 (mockup, 12 Nov): the family pages' shared parts, the coach's. */
 
@@ -19,8 +19,9 @@ export const familyStack = 'grid grid-cols-[minmax(0,1fr)] content-start gap-6 l
 
 const RouterLink = ({ href, ...props }: { href: string; children?: ReactNode }) => <Link to={href} {...props} />
 
-/** A page one step in (My season, an evaluation): the coach's page header. On a phone the trail is in the page; on a
- *  laptop it is the top bar's and the header's empty top row folds away, as on the family match page. */
+/** A page one step in (My season, an evaluation): the coach's page header. On a phone the way back is in the page
+ *  (TRAK-982: the chevron and the tab's name); on a laptop the trail is the top bar's and the header's empty top row
+ *  folds away, as on the family match page. */
 export function FamilyPage({ title, status, details, from, children }: {
   title: string
   status?: ReactNode
@@ -34,7 +35,7 @@ export function FamilyPage({ title, status, details, from, children }: {
   return <ArcProvider link={RouterLink}>
     <PageHeader className="[--ph-bleed:1.25rem] tablet:[--ph-bleed:2rem] laptop:![--ph-bar:0px]" top={wide ? `${TOP_BAR}px` : '0px'}
       title={title} status={status} details={details}
-      crumbs={inTopBar ? undefined : <Breadcrumb items={[from, { label: title }]} />}>
+      crumbs={inTopBar ? undefined : <BackTrail crumbs={[from]} current={title} />}>
       <div className="pt-4">{children}</div>
     </PageHeader>
   </ArcProvider>

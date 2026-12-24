@@ -1,6 +1,6 @@
 import { createContext, Suspense, useCallback, useContext, useEffect, useLayoutEffect, useState, type ReactNode } from 'react'
 import { Link, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { CalendarDays, ChartColumn, ChevronLeft, ChevronRight, Ellipsis, House, IdCard, Settings, type LucideIcon } from 'lucide-react'
+import { CalendarDays, ChartColumn, ChevronRight, Ellipsis, House, IdCard, Settings, type LucideIcon } from 'lucide-react'
 import { useAuth } from '@/contexts/AuthContext'
 import { useMedia } from '@/hooks/use-media'
 import { SidebarRail } from '@/components/arc/blocks/sidebar-rail/sidebar-rail'
@@ -23,6 +23,7 @@ import { usePlayerShirt } from '@/lib/player-shirt'
 import { bandOfScore, overallOf, ratingsOn, useFamilyReports } from '@/lib/player-report'
 import { useMySeason } from '@/lib/my-season'
 import { ShirtBadge } from '@/components/player/ShirtBadge'
+import { BackTrail } from '@/components/trak/standard/BackTrail'
 import { usePlayerPalette, usePlayerTheme } from '@/lib/player-theme'
 
 /* TRAK-695 (Player frame 1/14, index TRAK-690; Imad, 2 Dec): the player app's seven sections in one frame, from
@@ -202,9 +203,7 @@ export function PlayerFrame() {
         <div className="flex flex-none items-center">{bell}</div>
       </header> : <header className="arc mx-auto flex trak-page items-end justify-between gap-3 px-5 pb-4 pt-3">
         <div className="min-w-0">
-          {page && <Link to={current.path} className="mb-1 inline-flex min-h-11 items-center gap-1 text-body font-medium text-ink-2 hover:text-ink">
-            <ChevronLeft size={18} aria-hidden="true" />{label(current)}
-          </Link>}
+          {page && <BackTrail className="mb-1" current={title} crumbs={[{ label: label(current), href: current.path }]} />}
           <PageTitle>{title}</PageTitle>
         </div>
         {right && <div className="flex flex-none items-center">{right}</div>}
