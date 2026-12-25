@@ -186,9 +186,10 @@ export function PlayerFrame() {
   // TRAK-726: in the look, My card leads More.
   const rest = [...behind.filter(section => section.id === 'card'), ...behind.filter(section => section.id !== 'card')]
   // TRAK-726: in the look, Home's top bar is the player (badge, first name, squad and academy) with the bell; every other
-  // section has its title and the badge, and My card and Profile only their title.
+  // section has its title and the badge, and My card and Profile only their title. TRAK-982: the badge is at the left on
+  // every tab, as on Home.
   const lookHome = active === 'home' && !page
-  const right = active === 'card' || active === 'profile' ? null : toCard
+  const badgeLeft = active === 'card' || active === 'profile' ? null : toCard
   return <InPlayerFrame.Provider value={true}><FamilyFramed.Provider value={true}><FamilyLook.Provider value={context}>
     <div className="min-h-screen bg-ground pb-28">
       {lookHome ? <header className="arc mx-auto flex trak-page items-center justify-between gap-3 px-5 pb-4 pt-3">
@@ -201,12 +202,12 @@ export function PlayerFrame() {
           </div>
         </div>
         <div className="flex flex-none items-center">{bell}</div>
-      </header> : <header className="arc mx-auto flex trak-page items-end justify-between gap-3 px-5 pb-4 pt-3">
-        <div className="min-w-0">
-          {page && <BackTrail className="mb-1" current={title} crumbs={[{ label: label(current), href: current.path }]} />}
+      </header> : <header className="arc mx-auto flex trak-page items-end gap-3 px-5 pb-4 pt-3">
+        {/* TRAK-982: an opened page has its way back and the title under it; a tab has the badge at the left, as Home. */}
+        {page ? <div className="min-w-0">
+          <BackTrail className="mb-1" current={title} crumbs={[{ label: label(current), href: current.path }]} />
           <PageTitle>{title}</PageTitle>
-        </div>
-        {right && <div className="flex flex-none items-center">{right}</div>}
+        </div> : <div className="flex min-w-0 items-center gap-3">{badgeLeft}<PageTitle>{title}</PageTitle></div>}
       </header>}
       {body}
     </div>
