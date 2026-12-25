@@ -6,10 +6,12 @@ import { MobileShell, BandPill, NavBar, LoadError } from '@/components/trak'
 import { BackTrail } from '@/components/trak/standard/BackTrail'
 import { INNER_TITLE } from '@/components/coach/PageTop'
 import { FamilyLook, useFrameTrail } from '@/components/trak/FamilyFrame'
+import { MatchOutline } from '@/components/trak/FamilyOutlines'
 import { scoreToBand } from '@/lib/rating-engine'
 import { parentMatchHref } from '@/lib/parent-data'
 import { useReviews } from '@/lib/games/reviews'
 import { ChevronLeft } from 'lucide-react'
+import { ResultMark } from '@/components/trak/standard/ResultMark'
 import { useTranslation } from '@/lib/i18n'
 import { dateTag } from '@/lib/season-plan'
 import { Button } from '@/components/arc/button/button'
@@ -19,6 +21,28 @@ import { Button } from '@/components/arc/button/button'
 function FrameTrail({ title }: { title: string }) {
   useFrameTrail(title)
   return null
+}
+
+/** TRAK-855: the trail other pages have, on a phone; on a laptop it's in the top bar. */
+function MatchTrail({ role, title, heading = false }: { role: 'player' | 'parent'; title: string; heading?: boolean }) {
+  const { t } = useTranslation()
+  const navigate = useNavigate()
+  const list = `/${role}/matches`
+  return <div className="mb-2 grid gap-1">
+    <BackTrail current={title} crumbs={[{ label: t(role === 'parent' ? 'nav:events' : 'nav:matches'), href: list,
+      onClick: click => { click.preventDefault(); navigate(list) } }]} />
+    {heading && <h1 className={INNER_TITLE}>{title}</h1>}
+  </div>
+}
+
+/** TRAK-990: a match before it's in: its way back, then its cards. */
+export function MatchDetailLoading({ role }: { role: 'player' | 'parent' }) {
+  const navigate = useNavigate()
+  const inTopBar = !!useContext(FamilyLook).trail
+  return <MobileShell>
+    <div className="pt-6 pb-24 space-y-3">{!inTopBar && <MatchTrail role={role} title="…" />}<MatchOutline /></div>
+    <NavBar role={role} activeTab={`/${role}/matches`} onNavigate={navigate} />
+  </MobileShell>
 }
 
 /* Also the parent's match detail (TRAK-73): `role` picks the nav and the way
@@ -67,13 +91,8 @@ export default function PlayerMatchDetail({ role = 'player', limitedFor, playerU
   const currentResult = result && result.id === id && result.user === user && result.reloadKey === reloadKey && result.ownerId === ownerId
     ? result : null
 
-  if (!currentResult) return (
-    <MobileShell>
-      <div className="flex items-center justify-center h-[60vh]" role="status" aria-label={t('family:mdLoading')}>
-        <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
-      </div>
-    </MobileShell>
-  )
+  // Its link to the coach's review sits among the cards, so the page waits for that too.
+  if (!currentResult || reviews.isLoading) return <MatchDetailLoading role={role} />
 
   const match = currentResult.match
   if (currentResult.failed || !match) return (
@@ -98,9 +117,6 @@ export default function PlayerMatchDetail({ role = 'player', limitedFor, playerU
   const reviewEvent = match.session_id ? reviews.data?.bySession.get(match.session_id) : undefined
   const outcome: 'W' | 'L' | 'D' = match.team_score > match.opponent_score ? 'W'
     : match.team_score < match.opponent_score ? 'L' : 'D'
-  const resultColor = outcome === 'W' ? 'rgb(var(--t-success))' : outcome === 'L' ? 'rgb(var(--t-danger))' : 'rgb(var(--t-info))'
-  // TRAK-785: the result's letter and the date in the language showing.
-  const resultLabel = t(`common:letter_${outcome}`)
   const title = match.opponent ? t('events:vs', { opponent: match.opponent }) : t('coachSchedule:kindMatch')
   const formattedDate = new Date(match.created_at).toLocaleDateString(dateTag(), {
     weekday: 'short', day: 'numeric', month: 'long', year: 'numeric',
@@ -113,23 +129,18 @@ export default function PlayerMatchDetail({ role = 'player', limitedFor, playerU
             the result on a plain white card (it had a grey glow and the date in capitals), the details under a heading, and
             Season so far's tiles. */}
         {/* TRAK-982: the way back names Matches (Events), and the match's name is the title under it. */}
-        {inTopBar ? <FrameTrail title={title} /> : <div className="mb-2 grid gap-1">
-          <BackTrail current={title} crumbs={[{ label: t(role === 'parent' ? 'nav:events' : 'nav:matches'),
-            href: matchesPath, onClick: click => { click.preventDefault(); navigate(matchesPath) } }]} />
-          <h1 className={INNER_TITLE}>{title}</h1>
-        </div>}
+        {inTopBar ? <FrameTrail title={title} /> : <MatchTrail role={role} title={title} heading />}
 
         <div className="rounded-2xl border border-line bg-surface p-5 laptop:p-6">
           <div>
             <p className="text-caption text-ink-3">{formattedDate}</p>
             <div className="flex items-start justify-between mt-2">
               <div>
-                <div className="flex items-baseline gap-3">
-                  <span className="text-figure font-normal text-ink leading-none"
-                    style={{ fontFamily: 'var(--t-font)', letterSpacing: '-0.04em' }}>
+                <div className="flex items-center gap-3">
+                  <span className="font-kit kit-card leading-none text-ink">
                     {match.team_score}–{match.opponent_score}
                   </span>
-                  <span className="text-card font-semibold" style={{ color: resultColor }}>{resultLabel}</span>
+                  <ResultMark letter={outcome} />
                 </div>
               </div>
               {band && <BandPill band={band} />}
