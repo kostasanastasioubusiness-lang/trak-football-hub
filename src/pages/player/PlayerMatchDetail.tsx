@@ -3,7 +3,8 @@ import { Link, useParams, useNavigate } from 'react-router-dom'
 import { supabase } from '@/integrations/supabase/client'
 import { useAuth } from '@/contexts/AuthContext'
 import { MobileShell, BandPill, NavBar, LoadError } from '@/components/trak'
-import { Breadcrumb } from '@/components/arc/breadcrumb/breadcrumb'
+import { BackTrail } from '@/components/trak/standard/BackTrail'
+import { INNER_TITLE } from '@/components/coach/PageTop'
 import { FamilyLook, useFrameTrail } from '@/components/trak/FamilyFrame'
 import { MatchOutline } from '@/components/trak/FamilyOutlines'
 import { scoreToBand } from '@/lib/rating-engine'
@@ -23,13 +24,14 @@ function FrameTrail({ title }: { title: string }) {
 }
 
 /** TRAK-855: the trail other pages have, on a phone; on a laptop it's in the top bar. */
-function MatchTrail({ role, title }: { role: 'player' | 'parent'; title: string }) {
+function MatchTrail({ role, title, heading = false }: { role: 'player' | 'parent'; title: string; heading?: boolean }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const list = `/${role}/matches`
-  return <div className="arc mb-2">
-    <Breadcrumb items={[{ label: t(role === 'parent' ? 'nav:events' : 'nav:matches'), href: list,
-      onClick: click => { click.preventDefault(); navigate(list) } }, { label: title }]} />
+  return <div className="mb-2 grid gap-1">
+    <BackTrail current={title} crumbs={[{ label: t(role === 'parent' ? 'nav:events' : 'nav:matches'), href: list,
+      onClick: click => { click.preventDefault(); navigate(list) } }]} />
+    {heading && <h1 className={INNER_TITLE}>{title}</h1>}
   </div>
 }
 
@@ -126,7 +128,8 @@ export default function PlayerMatchDetail({ role = 'player', limitedFor, playerU
         {/* TRAK-855: the trail other pages have, naming the match (it was a grey back square, the name under the score), then
             the result on a plain white card (it had a grey glow and the date in capitals), the details under a heading, and
             Season so far's tiles. */}
-        {inTopBar ? <FrameTrail title={title} /> : <MatchTrail role={role} title={title} />}
+        {/* TRAK-982: the way back names Matches (Events), and the match's name is the title under it. */}
+        {inTopBar ? <FrameTrail title={title} /> : <MatchTrail role={role} title={title} heading />}
 
         <div className="rounded-2xl border border-line bg-surface p-5 laptop:p-6">
           <div>

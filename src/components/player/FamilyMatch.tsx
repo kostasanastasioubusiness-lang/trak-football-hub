@@ -17,7 +17,7 @@ import { EventOutline } from '@/components/trak/FamilyOutlines'
 import { TOP_BAR } from '@/components/arc/blocks/sidebar-rail/sidebar-rail'
 import { PageHeader, PageHeaderPanel } from '@/components/arc/blocks/page-header/page-header'
 import { ArcProvider } from '@/components/arc/lib/arc-provider'
-import { Breadcrumb } from '@/components/arc/breadcrumb/breadcrumb'
+import { BackTrail } from '@/components/trak/standard/BackTrail'
 import { LockIcon } from '@/components/icons/LockIcon'
 import { EventDetails } from './EventDetails'
 import { LineUpCard } from './LineUpCard'
@@ -125,7 +125,7 @@ export function FamilyMatch({ event, changes, updated, child, as, back, under, c
     {/* On a laptop the trail is the top bar's and a family page has no actions, so the header's own top row folds away. */}
     <PageHeader className="[--ph-bleed:1.25rem] tablet:[--ph-bleed:2rem] laptop:![--ph-bar:0px]" top={wide ? `${TOP_BAR}px` : '0px'}
       title={title} status={updated && !cancelled ? <span className="flex flex-wrap items-center gap-2">{status}{updated}</span> : status}
-      crumbs={inTopBar ? undefined : <Breadcrumb items={[crumb, { label: title }]} />}
+      crumbs={inTopBar ? undefined : <BackTrail current={title} crumbs={[crumb]} />}
       details={<>
         <span><CalendarDays {...meta} /><strong>{eventDay(event)}</strong></span>
         {event.time && <span><Clock {...meta} />{t(isMatch ? 'coachSquad:kickOffAt' : 'coachSquad:startsAt', { time: event.time })}{academy && `, ${academy}`}</span>}
