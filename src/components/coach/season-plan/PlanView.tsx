@@ -103,7 +103,8 @@ export function PlanView({ coachId, squad, plan, seasonObjectives }: {
   const board = positionsBoard(roster.players, roster.consentPending)
   // TRAK-924: the squad in the title, as the side menu may be on All squads; beside it "Shared 1 Sept" (TRAK-969: a Mist pill).
   const header = <PageTop title={t('seasonPlan:squadPlan', { squad })} trail={<CoachTrail current={t('nav:seasonPlan')} />}
-    pill={!changes.length && <StatusPill tone="done" on="page">{shared ? t('seasonPlan:sharedOn', { day: shortDate(shared) }) : t('seasonPlan:shared')}</StatusPill>} />
+    // On a phone always under the title, where the outline has it: beside it in English and under it in Greek, it moved.
+    pill={!changes.length && <span className="basis-full tablet:basis-auto"><StatusPill tone="done" on="page">{shared ? t('seasonPlan:sharedOn', { day: shortDate(shared) }) : t('seasonPlan:shared')}</StatusPill></span>} />
 
   if (roster.error || objectives.error || removed.error) {
     return <div className={PAGE}>{header}<LoadError what={t('seasonPlan:yourPlanWhat')} onRetry={() => { roster.retry(); void objectives.refetch(); void removed.refetch() }} /></div>

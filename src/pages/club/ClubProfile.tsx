@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ChevronRight, Settings as SettingsIcon, Copy, Check } from 'lucide-react'
-import { ClubShell, ClubCard, SectionLabel } from '@/components/club/ClubShell'
+import { ClubShell, ClubHeader, ClubCard, SectionLabel } from '@/components/club/ClubShell'
 import { useAuth } from '@/contexts/AuthContext'
 import { supabase } from '@/integrations/supabase/client'
 import { IconHowItWorks } from '@/components/icons/TrakIcons'
@@ -67,41 +67,7 @@ export default function ClubProfile() {
 
   return (
     <ClubShell>
-      {/* Identity */}
-      <div className="text-center mb-8 pt-2">
-        <div
-          className="w-[72px] h-[72px] rounded-2xl mx-auto mb-4 overflow-hidden flex items-center justify-center"
-          style={{ background: 'rgb(var(--t-brand) / 0.08)', border: '1px solid rgb(var(--t-brand) / 0.18)' }}
-        >
-          <span className="text-card font-semibold text-primary" aria-hidden="true">
-              {(profile?.full_name || '?').charAt(0).toUpperCase()}
-            </span>
-        </div>
-        <p className="text-card"
-          style={{
-            fontFamily: 'var(--t-font)',
-            fontWeight: 400,
-            letterSpacing: '-0.02em',
-            color: 'rgb(var(--t-ink))'
-          }}
-        >
-          {profile?.full_name || '—'}
-        </p>
-        <span
-          className="inline-flex items-center mt-2 h-5 px-2.5 rounded-full text-note"
-          style={{
-            fontFamily: 'var(--t-font-mono)',
-            fontWeight: 500,
-            letterSpacing: '0.1em',
-            textTransform: 'uppercase',
-            color: 'rgb(var(--t-brand))',
-            background: 'rgb(var(--t-brand) / 0.08)',
-            border: '1px solid rgb(var(--t-brand) / 0.2)'
-          }}
-        >
-          {t('parked:administrator')}
-        </span>
-      </div>
+      <ClubHeader title={t('parked:tabProfile')} club={profile?.full_name} line={t('parked:administrator')} />
 
       {/* Academy Info Card */}
       {orgName && (

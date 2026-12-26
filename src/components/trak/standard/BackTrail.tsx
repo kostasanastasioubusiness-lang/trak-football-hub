@@ -32,13 +32,13 @@ export function BackTrail({ crumbs, current, label, className, style }: {
   const { t } = useTranslation()
   const up = crumbs.at(-1)
   const box = ['arc flex items-center gap-2', className].filter(Boolean).join(' ')
-  if (!tablet) return up ? <div data-trail="" className={box} style={style}>
+  if (!tablet) return up ? <nav aria-label={label ?? t('nav:breadcrumb')} data-trail="" className={box} style={style}>
     {/* The chevron's tip sits on the page's edge; the link's 44 px height overhangs its row, so the title stays put. */}
     <Link to={up.href} onClick={up.onClick}
       className="-my-1.5 -ml-1.5 inline-flex min-h-11 items-center gap-1 rounded-lg pr-2 text-body font-medium text-ink-2 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
       <ChevronLeft size={20} strokeWidth={2} aria-hidden="true" />{up.label}
     </Link>
-  </div> : null
+  </nav> : null
   return <div data-trail="" className={box} style={style}>
     {/* TRAK-498/563: a plain arrow, its 36 px tap area overhanging the row; its tip on the page's edge. */}
     {up && <Link to={up.href} onClick={up.onClick} aria-label={t('common:back')}

@@ -30,10 +30,10 @@ import { Bone, BoneText, Outline } from '@/components/trak/Outline'
 import { LANGUAGES, languageOf, useLanguage, useTranslation } from '@/lib/i18n'
 import { useSideMenuScreen } from '@/lib/side-menu-screen'
 import { COACH_HOW_PATH } from '@/lib/coach-places'
-import { INNER_TITLE, PageTop } from '@/components/coach/PageTop'
+import { PageTop } from '@/components/coach/PageTop'
 import { BackTrail } from '@/components/trak/standard/BackTrail'
 import { CoachTrail } from '@/components/coach/CoachTrail'
-import { CARD_EDGE, IconButton, RowButton } from '@/components/trak/standard'
+import { CARD_EDGE, RowButton } from '@/components/trak/standard'
 import { LoadAlert } from '@/components/trak/LoadError'
 import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
 
@@ -93,16 +93,14 @@ function AccountSettings({ userId }: { userId: string }) {
     <div className="min-h-screen" style={{ background: 'rgb(var(--t-ground))', fontFamily: 'var(--t-font)' }}>
       {/* TRAK-307: a coach's Settings is a page in their menu, so it takes the menu pages' one column. TRAK-869: a
           parent's laptop Settings is the frame's one column. pb-24 clears a coach's phone tab bar. */}
-      <div className={`${role === 'coach' ? ONE_COLUMN : 'mx-auto w-full trak-one px-5 laptop:px-8 pt-5'} pb-24`}>
+      <div className={`${role === 'coach' ? ONE_COLUMN : 'mx-auto w-full trak-one px-5 laptop:px-8'} pb-24`}>
         {/* TRAK-422 (Kostas, 13 Nov): the one coach page title, with the avatar that opens the menu on a phone. An
             opened row has the trail instead: on a phone its way back, on a laptop the top bar's "Settings / Language". */}
         {role === 'coach' && <PageTop title={title} menu={!opened} trail={opened && <CoachTrail current={opened.label} />} />}
-        {/* A player's, parent's or academy's way back (TRAK-259). TRAK-982: an opened page's, to the page it names (their
-            Profile, or Settings from an opened row), and the title under it, not centred. */}
-        {role !== 'coach' && <div className="mb-4 grid gap-1">
-          {role && <BackTrail current={title} crumbs={[opened && !wide ? { label: t('settings:title'), href: '/settings' } : { label: t('nav:profile'), href: `/${role}/profile` }]} />}
-          <h1 className={INNER_TITLE}>{title}</h1>
-        </div>}
+        {/* TRAK-982: a player's, parent's or academy's is an opened page: back to the page it names (their Profile, or
+            Settings from an opened row). */}
+        {role !== 'coach' && <PageTop title={title} menu={false} trail={role && <BackTrail current={title}
+          crumbs={[opened && !wide ? { label: t('settings:title'), href: '/settings' } : { label: t('nav:profile'), href: `/${role}/profile` }]} />} />}
         <div className="grid max-w-[1000px] grid-cols-[minmax(0,1fr)] gap-6">
           {(!opened || wide) && <PersonCard name={person.name || '—'} lines={person.lines} reading={person.reading}
             mark={role === 'player' ? <PlayerFace name={person.name || '?'} size="lg" /> : <Avatar name={person.name || '?'} src={person.photo ?? undefined} size="lg" />} />}

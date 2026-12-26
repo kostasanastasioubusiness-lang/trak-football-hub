@@ -4,10 +4,9 @@ import { ChevronRight } from 'lucide-react'
 import { TOP_BAR } from '@/components/arc/blocks/sidebar-rail/sidebar-rail'
 import { PageHeader } from '@/components/arc/blocks/page-header/page-header'
 import { ArcProvider } from '@/components/arc/lib/arc-provider'
-import { useSideMenuScreen } from '@/lib/side-menu-screen'
-import { useFrameTrail } from './FamilyFrame'
+import { useOpenedPage } from './FamilyFrame'
 import { Bone, Outline } from '@/components/trak/Outline'
-import { CARD, CARD_EDGE, RowButton } from '@/components/trak/standard'
+import { CARD_EDGE, RowButton } from '@/components/trak/standard'
 import { BackTrail } from '@/components/trak/standard/BackTrail'
 import { useTranslation } from '@/lib/i18n'
 import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
@@ -22,8 +21,8 @@ export const familyStack = 'grid grid-cols-[minmax(0,1fr)] content-start gap-6 l
 const RouterLink = ({ href, ...props }: { href: string; children?: ReactNode }) => <Link to={href} {...props} />
 
 /** A page one step in (My season, an evaluation): the coach's page header. On a phone the way back is in the page
- *  (TRAK-982: the chevron and the tab's name); on a laptop the trail is the top bar's and the header's empty top row
- *  folds away, as on the family match page. */
+ *  (TRAK-982: the chevron and the tab's name); on a laptop the trail is the top bar's and the title
+ *  is in the header's pinned top row, as on the coach's match page. */
 export function FamilyPage({ title, status, details, from, children }: {
   title: string
   status?: ReactNode
@@ -32,10 +31,9 @@ export function FamilyPage({ title, status, details, from, children }: {
   from: { label: string; href: string }
   children: ReactNode
 }) {
-  const wide = useSideMenuScreen()
-  const inTopBar = useFrameTrail(title)
+  const inTopBar = useOpenedPage(title, from)
   return <ArcProvider link={RouterLink}>
-    <PageHeader className="[--ph-bleed:1.25rem] tablet:[--ph-bleed:2rem] laptop:![--ph-bar:0px]" top={wide ? `${TOP_BAR}px` : '0px'}
+    <PageHeader className="[--ph-bleed:1.25rem] tablet:[--ph-bleed:2rem]" top={inTopBar ? `${TOP_BAR}px` : '0px'} actionsAt={inTopBar ? 'title' : 'bar'}
       title={title} status={status} details={details}
       crumbs={inTopBar ? undefined : <BackTrail crumbs={[from]} current={title} />}>
       <div className="pt-4">{children}</div>
@@ -53,9 +51,9 @@ export function FamilyPageOutline({ from, facts = 0, tabs = 0, children }: {
   children: ReactNode
 }) {
   const { t } = useTranslation()
-  const wide = useSideMenuScreen()
+  const inTopBar = useOpenedPage('', from)
   return <ArcProvider link={RouterLink}>
-    {!wide && <div className="arc flex h-14 items-center"><BackTrail label={t('common:back')} crumbs={[from]} current="…" /></div>}
+    {!inTopBar && <div className="arc flex h-14 items-center"><BackTrail label={t('common:back')} crumbs={[from]} current="…" /></div>}
     <Outline label={t('common:loading')}>
       <div className="grid gap-3.5 pb-5 pt-2">
         <Bone className="h-[31px] w-52 max-w-full tablet:h-10" />

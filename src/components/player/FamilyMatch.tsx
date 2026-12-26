@@ -5,14 +5,13 @@ import type { UseQueryResult } from '@tanstack/react-query'
 import { CalendarDays, Check, Clock, MapPin, UserRound } from 'lucide-react'
 import { useAuth } from '@/contexts/AuthContext'
 import { useTranslation } from '@/lib/i18n'
-import { useSideMenuScreen } from '@/lib/side-menu-screen'
 import { academyLine, eventDay, eventHeading, type PlayerEvent } from '@/lib/player-events'
 import { venueParts } from '@/lib/venue-link'
 import { planBadge, useSharedPlan } from '@/lib/games/shared-plans'
 import { useReview, whatWeAsked, type Review } from '@/lib/games/reviews'
 import { useMarkOpened, wasOpened } from '@/lib/games/news'
 import { RESULT_PILL, matchOutcome } from '@/lib/games/results'
-import { useFrameTrail } from '@/components/trak/FamilyFrame'
+import { useOpenedPage } from '@/components/trak/FamilyFrame'
 import { EventOutline } from '@/components/trak/FamilyOutlines'
 import { TOP_BAR } from '@/components/arc/blocks/sidebar-rail/sidebar-rail'
 import { PageHeader, PageHeaderPanel } from '@/components/arc/blocks/page-header/page-header'
@@ -79,15 +78,14 @@ export function FamilyMatch({ event, changes, updated, child, as, back, under, c
   useSeenMarks()
   const { t } = useTranslation()
   const { user } = useAuth()
-  const wide = useSideMenuScreen()
   const { hash } = useLocation()
   const asPlayer = as === 'player'
   const isMatch = event.kind === 'match'
   const plan = useSharedPlan(event, child.id, asPlayer)
   const review = useReview(event, child.id, asPlayer)
   const title = event.opponent ? t('events:vs', { opponent: event.opponent }) : eventHeading(event)
-  const inTopBar = useFrameTrail(title, under)
   const crumb = useBackCrumb(back, as)
+  const inTopBar = useOpenedPage(title, crumb, under)
   const [picked, setPicked] = useState<Tab | null>(null)
   // The tab with news, as it was when the page opened: showing it marks it opened, and "New" stays for this visit.
   const news = useRef<Tab | null>()
@@ -123,8 +121,8 @@ export function FamilyMatch({ event, changes, updated, child, as, back, under, c
   const logistics = <div className="grid gap-4 pt-4"><section className={`${CARD} grid gap-4`}><EventDetails event={event} changes={changes} bare />{cantMakeIt}</section>{children}</div>
 
   return <ArcProvider link={RouterLink}>
-    {/* On a laptop the trail is the top bar's and a family page has no actions, so the header's own top row folds away. */}
-    <PageHeader className="[--ph-bleed:1.25rem] tablet:[--ph-bleed:2rem] laptop:![--ph-bar:0px]" top={wide ? `${TOP_BAR}px` : '0px'}
+    {/* On a laptop the trail is the top bar's and the title is in the header's pinned top row (TRAK-982). */}
+    <PageHeader className="[--ph-bleed:1.25rem] tablet:[--ph-bleed:2rem]" top={inTopBar ? `${TOP_BAR}px` : '0px'} actionsAt={inTopBar ? 'title' : 'bar'}
       title={title} status={updated && !cancelled ? <span className="flex flex-wrap items-center gap-2">{status}{updated}</span> : status}
       crumbs={inTopBar ? undefined : <BackTrail current={title} crumbs={[crumb]} />}
       details={<>

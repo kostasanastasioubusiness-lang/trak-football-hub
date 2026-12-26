@@ -58,7 +58,7 @@ async function loadRoute(route: string, finalTable: string) {
   try {
     renderApp(route)
     await waitFor(() => expect(responded).toBe(true))
-    await screen.findByRole('heading', { name: 'Synthetic Academy' })
+    await screen.findAllByText('Synthetic Academy') // TRAK-982: Squads is titled Squads, the academy under it
     await waitFor(() => expect(screen.queryByText('Loading…')).not.toBeInTheDocument())
   } finally {
     server.events.removeListener('response:mocked', onResponse)
@@ -267,7 +267,7 @@ describe('academy dashboard correctness and recovery', () => {
         const result = await supabase.auth.signInWithPassword({ email: `${nextAdmin}@example.test`, password: 'synthetic-only' })
         expect(result.error).toBeNull()
       })
-      await screen.findByRole('heading', { name: 'Next Academy' })
+      await screen.findAllByText('Next Academy')
       await screen.findByText(route === '/club/home'
         ? "No coaches connected yet. Trak sets up your coaches' accounts." : 'No players found.')
       const callsAfterNextLoad = [...downstreamAccounts]
@@ -275,7 +275,7 @@ describe('academy dashboard correctness and recovery', () => {
 
       await act(async () => { release(); await oldReply })
       await waitFor(() => expect(oldReleased).toBe(true))
-      expect(screen.getByRole('heading', { name: 'Next Academy' })).toBeInTheDocument()
+      expect(screen.getAllByText('Next Academy').length).toBeGreaterThan(0)
       expect(screen.queryByText('Old Academy')).not.toBeInTheDocument()
       expect(screen.queryByRole('alert')).not.toBeInTheDocument()
       expect(downstreamAccounts).toEqual(callsAfterNextLoad)
@@ -342,7 +342,7 @@ it('routed home ignores a late assessment response after switching academy even 
       const result = await supabase.auth.signInWithPassword({ email: `${nextAdmin}@example.test`, password: 'synthetic-only' })
       expect(result.error).toBeNull()
     })
-    await screen.findByRole('heading', { name: 'Next Academy' })
+    await screen.findAllByText('Next Academy')
     await screen.findByText("No coaches connected yet. Trak sets up your coaches' accounts.")
     expect(oldHeading.isConnected).toBe(false)
     await act(async () => { release(); await held })

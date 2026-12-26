@@ -19,16 +19,21 @@ export function PageTitle({ className, children, ...rest }: HTMLAttributes<HTMLH
   return <h1 className={cn(PAGE_TITLE, className)} {...rest}>{children}</h1>
 }
 
-/** The top of a coach page: the trail (a sub-page's way back, on a phone), the avatar that opens the menu (a phone),
- *  the title, what sits beside the title (`children`: a tab switch, buttons), and a line under it (`below`). */
-export function PageTop({ title, subtitle, pill, trail, menu = true, below, titleId, className, children }: {
+/** The one page header (docs/design-system/navigation-and-basics.md, TRAK-982). On a phone a tab page has the person's
+ *  mark and the page's name; an opened page has `trail`, its way back, with the title under it, and a
+ *  coach's avatar, which opens the menu with the squad picker, moves to the right. On a laptop
+ *  the frame's top bar holds the trail and the title's row stays under it as the page scrolls (.trak-title-row). Beside
+ *  the title: `children` (a tab switch, buttons); under it, `below`. */
+export function PageTop({ title, subtitle, pill, trail, mark, menu = true, below, titleId, className, children }: {
   title: ReactNode
   /** Beside the title, such as "U16 · 15 players". */
   subtitle?: ReactNode
   /** A StatusPill beside the subtitle, such as "Shared 22 Nov". */
   pill?: ReactNode
   trail?: ReactNode
-  /** The avatar that opens the side menu on a phone. A sub-page has the trail instead. */
+  /** The person's mark on a tab page, for a role other than the coach. */
+  mark?: ReactNode
+  /** The coach's mark: the avatar that opens the side menu on a phone. */
   menu?: boolean
   below?: ReactNode
   /** For a page that labels a region with its title, or moves focus to it. */
@@ -38,19 +43,20 @@ export function PageTop({ title, subtitle, pill, trail, menu = true, below, titl
 }) {
   const { profile } = useAuth()
   const { t } = useTranslation()
+  const avatar = menu && <CoachMenuButton name={profile?.full_name || t('nav:coach')} />
   return (
-    <header className={cn('grid gap-3 pt-5 pb-4', className)}>
-      {trail}
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+    <header className={cn('trak-page-top grid gap-3 pb-4', !trail && 'pt-5', className)}>
+      {trail && <div className="trak-title-back -mb-2 flex h-14 items-center justify-between gap-3">{trail}{!mark && avatar}</div>}
+      <div className="trak-title-row flex flex-wrap items-center gap-x-6 gap-y-3">
         <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 self-start">
-          {menu && <CoachMenuButton name={profile?.full_name || t('nav:coach')} />}
+          {mark ?? (!trail && avatar)}
           <PageTitle id={titleId} tabIndex={titleId ? -1 : undefined} className={titleId ? 'outline-none' : undefined}>{title}</PageTitle>
           {subtitle && <span className="text-body font-medium text-ink-3 tabular-nums">{subtitle}</span>}
           {pill}
         </div>
         {children}
       </div>
-      {below}
+      {below && <div className="trak-title-below">{below}</div>}
     </header>
   )
 }

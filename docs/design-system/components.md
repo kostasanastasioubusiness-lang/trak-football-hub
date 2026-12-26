@@ -107,8 +107,23 @@ Nothing else writes a card's classes: `npm run check:design` counts them, and th
 One header on every role. The rule, with its two phone forms and its laptop form, is in
 [Navigation and basics](navigation-and-basics.md).
 
-`PageTop` (`src/components/coach/PageTop.tsx`) is every coach page's header: the title in the standard style, and
-optionally `subtitle` and `pill` beside it. Put a `DetailsStrip` in its `below` for a page's facts:
+Use the piece that fits the page. Don't draw another:
+
+| The page | Its header |
+|---|---|
+| A tab page, or an opened page with no facts or tabs | `PageTop` (`src/components/coach/PageTop.tsx`) |
+| A player's or parent's opened page | `FamilyPage` (`src/components/trak/FamilyPage.tsx`), and `FamilyPageOutline` while it loads |
+| An opened page with facts, tabs or its own buttons | Arc's `PageHeader`, with `actionsAt="title"` where there is a top bar |
+
+- **The way back** is `BackTrail` (`src/components/trak/standard/BackTrail.tsx`): on a phone the chevron and the
+  name of the page it returns to, on an upright tablet the arrow and the trail. A coach's page uses `CoachTrail`,
+  which draws it and knows where the coach came from.
+- **An opened page that draws its own header inside a frame** calls `useOpenedPage(title, from)`, as `FamilyPage` does.
+  The frame then draws no second title, and its top bar shows the trail to `from`.
+- **`PageTop`** takes the title and, when needed, `trail` (an opened page's way back; a coach's avatar, which opens
+  the menu with the squad picker, then moves to the right), `mark` (the
+  person's mark for a role other than the coach), and `subtitle` and `pill` beside the title. On a laptop its title
+  row stays in place as the page scrolls. Put a `DetailsStrip` in its `below` for a page's facts:
 
 ```tsx
 <PageTop title="Season plan" subtitle="U16 · 15 players" pill={<StatusPill tone="done">Shared 22 Nov</StatusPill>}

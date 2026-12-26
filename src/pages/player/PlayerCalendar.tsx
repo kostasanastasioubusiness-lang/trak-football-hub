@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { format, endOfMonth, startOfMonth } from 'date-fns'
-import { ChevronLeft } from 'lucide-react'
 import { supabase } from '@/integrations/supabase/client'
 import { useAuth } from '@/contexts/AuthContext'
 import { MobileShell, NavBar, LoadError } from '@/components/trak'
+import { FamilyPage } from '@/components/trak/FamilyPage'
 import { Calendar } from '@/components/arc/calendar/calendar'
 import { DayEvents, type StripEvent } from '@/components/trak/WeekStrip'
 import { EventSheet } from '@/components/trak/EventSheet'
@@ -57,12 +57,8 @@ export default function PlayerCalendar() {
   const onDay = (date: string) => (events ?? []).filter(e => e.date === date).sort((a, b) => (a.time ?? '99').localeCompare(b.time ?? '99'))
 
   return (
-    <MobileShell>
-      <div className="pt-3 pb-24 space-y-4">
-        <Link to="/player/home" className="inline-flex min-h-11 items-center gap-1 text-meta text-ink-2 focus-visible:ring-2 focus-visible:ring-primary rounded-md">
-          <ChevronLeft size={16} aria-hidden="true" /> {t('nav:home')}
-        </Link>
-        <h1 className="text-card font-medium tracking-[-0.01em] text-ink">{t('common:calendar')}</h1>
+    <MobileShell width="wide">
+      <FamilyPage title={t('common:calendar')} from={{ label: t('nav:home'), href: '/player/home' }}><div className="pb-24 space-y-4">
         {failed ? <LoadError what={t('family:calYourWhat')} onRetry={() => setAttempt(n => n + 1)} /> : <>
           <div className="arc rounded-2xl border border-line overflow-hidden flex justify-center px-3 pt-2" style={{ background: 'rgb(var(--t-surface))' }}>
             <Calendar locale={dateTag()} showToday value={new Date(`${selected}T12:00:00`)} onChange={date => setSelected(day(date))}
@@ -82,7 +78,7 @@ export default function PlayerCalendar() {
               : <Outline label={t('common:loading')}><BoneText className="mb-1 mt-3 w-40 text-note" /><span className="block py-2"><BoneText className="w-32 text-meta" /></span></Outline>}
           </section>
         </>}
-      </div>
+      </div></FamilyPage>
       <NavBar role="player" activeTab="/player/home" onNavigate={navigate} />
     </MobileShell>
   )

@@ -9,7 +9,7 @@ import { BottomSheet } from '@/components/arc/bottom-sheet/bottom-sheet'
 import { Avatar } from '@/components/arc/avatar/avatar'
 import { PitchIcon } from '@/components/icons/PitchIcon'
 import { PlayerRunIcon } from '@/components/icons/PlayerRunIcon'
-import { PageTitle } from '@/components/coach/PageTop'
+import { PageTitle, PageTop } from '@/components/coach/PageTop'
 import { PlayerHomeBell } from '@/components/player/PlayerAlertsBell'
 import { FamilyLook, useFamilyAcademy, type FramePage } from '@/components/trak/FamilyFrame'
 import { FamilyFramed } from '@/components/trak/NavBar'
@@ -76,7 +76,7 @@ export function sectionOf(pathname: string): PlayerSectionId {
 }
 
 /** True inside the new frame: a section's route shows the new section, not today's page. */
-const InPlayerFrame = createContext(false)
+export const InPlayerFrame = createContext(false)
 
 /**
  * A section's route. In the new frame, `framed`, the section's page (only its title, which the frame draws, until its
@@ -151,7 +151,7 @@ export function PlayerFrame() {
   const label = (section: Section) => t(`nav:${section.word}`)
   const active = page?.under ? sectionOf(page.under) : sectionOf(pathname)
   const current = PLAYER_SECTIONS.find(section => section.id === active)!
-  const title = page?.title ?? label(current)
+  const title = page?.title || label(current)
   // TRAK-707: the bell has his events from today on (as Home and Events read them), each opening its pop-up.
   const bell = user ? <PlayerHomeBell key={user.id} userId={user.id} look frame events={upcoming.data ?? NO_EVENTS} /> : null
   const go = (id: string) => { const section = PLAYER_SECTIONS.find(s => s.id === id); if (section) navigate(section.path) }
@@ -167,14 +167,15 @@ export function PlayerFrame() {
     const items = PLAYER_SECTIONS.map(section => ({ id: section.id, label: label(section), icon: section.Icon }))
     return <InPlayerFrame.Provider value={true}><FamilyFramed.Provider value={true}><FamilyLook.Provider value={context}>
       <SidebarRail label={t('nav:player')} title={title} onWidthChange={setRail} startFolded={folded}
-        trail={page ? [<Link key={current.id} to={current.path}>{label(current)}</Link>] : undefined}
+        trail={page?.title ? [<Link key={current.id} to={current.path}>{label(current)}</Link>,
+          ...(page.from && page.from.href !== current.path ? [<Link key="from" to={page.from.href}>{page.from.label}</Link>] : [])] : undefined}
         brand={{ name: brand, logo: <Avatar name={brand} src={academy?.logo_url ?? undefined} size="sm" /> }}
         items={items.slice(0, -1)} footerItem={items[items.length - 1]}
         // TRAK-804: the menu's top already names the academy, so the foot says only his squad.
         profile={{ name, detail: shirt?.squad || t('nav:player'), avatar: badge(true) }}
         active={active} onSelect={go} actions={<div className="flex items-center gap-2">{bell}</div>}>
-        {/* The top bar shows the title; the page still has its one heading. */}
-        <h1 className="sr-only">{title}</h1>
+        {/* The top bar shows the title; the page still has its one heading, its own on an opened page. */}
+        {!page?.from && <h1 className="sr-only">{title}</h1>}
         {/* TRAK-782: every tab takes My card's wide page beside the menu, not a phone-like column. */}
         <PagesWide.Provider value={true}>{body}</PagesWide.Provider>
       </SidebarRail>
@@ -187,10 +188,10 @@ export function PlayerFrame() {
   // TRAK-726: in the look, My card leads More.
   const rest = [...behind.filter(section => section.id === 'card'), ...behind.filter(section => section.id !== 'card')]
   // TRAK-726: in the look, Home's top bar is the player (badge, first name, squad and academy) with the bell; every other
-  // section has its title and the badge, and My card and Profile only their title. TRAK-982: the badge is at the left on
-  // every tab, as on Home.
+  // section has its title and the badge. TRAK-982: the badge is at the left on every tab, as on Home, My card and Settings
+  // too; an opened page has its way back instead, its own (`from`) or the frame's.
   const lookHome = active === 'home' && !page
-  const badgeLeft = active === 'card' || active === 'profile' ? null : toCard
+  const mark = active === 'card' ? badge() : toCard
   return <InPlayerFrame.Provider value={true}><FamilyFramed.Provider value={true}><FamilyLook.Provider value={context}>
     <div className="min-h-screen bg-ground pb-28">
       {lookHome ? <header className="arc mx-auto flex trak-page items-center justify-between gap-3 px-5 pb-4 pt-3">
@@ -203,12 +204,10 @@ export function PlayerFrame() {
           </div>
         </div>
         <div className="flex flex-none items-center">{bell}</div>
-      </header> : <header className="arc mx-auto flex trak-page items-end gap-3 px-5 pb-4 pt-3">
-        {/* TRAK-982: an opened page has its way back and the title under it; a tab has the badge at the left, as Home. */}
-        {page ? <div className="min-w-0">
-          <BackTrail className="mb-1" current={title} crumbs={[{ label: label(current), href: current.path }]} />
-          <PageTitle>{title}</PageTitle>
-        </div> : <div className="flex min-w-0 items-center gap-3">{badgeLeft}<PageTitle>{title}</PageTitle></div>}
+      </header> : page?.from ? null : page ? <div className="arc mx-auto trak-page px-5">
+        <PageTop title={title} menu={false} trail={<BackTrail current={title} crumbs={[{ label: label(current), href: current.path }]} />} />
+      </div> : <header className="arc mx-auto flex trak-page items-center gap-3 px-5 pb-4 pt-3">
+        {mark}<PageTitle>{title}</PageTitle>
       </header>}
       {body}
     </div>

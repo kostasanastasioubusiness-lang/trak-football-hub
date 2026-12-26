@@ -72,7 +72,8 @@ describe('TRAK-797: the season plan\'s steps are one page in the trail', () => {
 
   it('only the season plan is stepped: other addresses stay pages of their own', () => {
     expect(samePage('/coach/season-plan', '/coach/season-plan/share')).toBe(true)
-    expect(samePage('/coach/season-plan/edit/season', '/coach/season-plan')).toBe(true)
+    // TRAK-982: an edit screen is opened from the plan and goes back to it.
+    expect(samePage('/coach/season-plan/edit/season', '/coach/season-plan')).toBe(false)
     expect(samePage('/coach/season-plan', '/coach/season-planner')).toBe(false)
     expect(samePage('/coach/matches', '/coach/matches/ev-1')).toBe(false)
   })

@@ -1,4 +1,4 @@
-import { createContext, Suspense, useCallback, useContext, useEffect, useLayoutEffect, useState, type ReactNode } from 'react'
+import { createContext, Suspense, useCallback, useContext, useEffect, useLayoutEffect, useState, type ReactNode, type Dispatch, type SetStateAction } from 'react'
 import { createPortal } from 'react-dom'
 import { useQuery } from '@tanstack/react-query'
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
@@ -37,8 +37,9 @@ const UNDER: [RegExp, string][] = [
  */
 /** TRAK-441 slice 2: whether a page draws the family app in the coach's look (the academy's family_look switch),
  *  and, on a laptop, the top bar's place for a page's actions (Home's bell). */
-export const FamilyLook = createContext<{ framed: boolean; actions: HTMLElement | null; trail: ((page: FramePage | null) => void) | null }>({ framed: false, actions: null, trail: null })
-export type FramePage = { title: string; under?: string }
+export const FamilyLook = createContext<{ framed: boolean; actions: HTMLElement | null; trail: Dispatch<SetStateAction<FramePage | null>> | null }>({ framed: false, actions: null, trail: null })
+/** `from`: the page draws its own header (useOpenedPage), and this is the page it returns to. */
+export type FramePage = { title: string; under?: string; from?: { label: string; href: string } }
 /** On a laptop the frame says so; on a phone a page that has a new look asks for itself. The answer is shared: one read
  *  per person, which the frame has waited for. */
 export function useFamilyLook() {
@@ -66,6 +67,24 @@ export function useFrameTrail(page: string, under?: string) {
     return () => trail(null)
   }, [trail, page, under])
   return !!trail
+}
+
+/** TRAK-982: an opened page that draws its own header (FamilyPage, a match): the way back and the title on a phone, the
+ *  pinned title on a laptop. The player's frame then draws none of its own on a phone, and on a laptop the top bar is the
+ *  trail, to the page named in `from`. Before the page is in, `title` is empty and the bar names only its tab. True when
+ *  the top bar holds the trail. */
+export function useOpenedPage(title: string, from: { label: string; href: string }, under = from.href) {
+  const { trail } = useContext(FamilyLook)
+  const wide = useSideMenuScreen()
+  const { label, href } = from
+  useLayoutEffect(() => {
+    if (!trail) return
+    const page: FramePage = { title, under, from: { label, href } }
+    trail(page)
+    // An outline fading out goes after the page that took its place: only what this one set is taken back.
+    return () => trail(now => now === page ? null : now)
+  }, [trail, title, under, label, href])
+  return !!trail && wide
 }
 
 export function FamilyFrame() {
@@ -128,8 +147,8 @@ function Framed({ who, name }: { who: 'player' | 'parent'; name: string }) {
   // Slice 2: the academy's name and logo where the coach's frame has his club's; "Trak" until it's known.
   const brand = academy?.name || t('nav:trak')
   return <FamilyFramed.Provider value={true}><FamilyLook.Provider value={{ framed: true, actions, trail: setPage }}>
-    <SidebarRail label={t('nav:trak')} title={page?.title ?? tabs.find(tab => tab.id === active)?.label ?? ''} onWidthChange={setRail}
-      trail={page ? [<Link key={active} to={active}>{tabs.find(tab => tab.id === active)?.label}</Link>] : undefined}
+    <SidebarRail label={t('nav:trak')} title={page?.title || tabs.find(tab => tab.id === active)?.label || ''} onWidthChange={setRail}
+      trail={page?.title ? [<Link key={active} to={active}>{tabs.find(tab => tab.id === active)?.label}</Link>] : undefined}
       brand={{ name: brand, logo: <Avatar name={brand} src={academy?.logo_url ?? undefined} size="sm" /> }}
       items={tabs.slice(0, -1)} footerItem={tabs[tabs.length - 1]}
       profile={{ name, detail: t(`nav:${who}`), avatar: <Avatar name={name} size="sm" /> }}

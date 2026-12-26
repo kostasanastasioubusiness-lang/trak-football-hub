@@ -22,7 +22,7 @@ import { ShareStep } from '@/components/coach/season-plan/ShareStep'
 import { JoiningCount } from '@/components/coach/season-plan/ReflectionParts'
 import { useFeature } from '@/components/trak/parked'
 import { PlanView, SeasonPlanOutline } from '@/components/coach/season-plan/PlanView'
-import { PlanEdit } from '@/components/coach/season-plan/PlanEdit'
+import { isPart, PLAN_PARTS, PlanEdit } from '@/components/coach/season-plan/PlanEdit'
 import { SeasonObjectivesEditor } from '@/components/coach/season-plan/SeasonObjectivesEditor'
 import { EvaluationRhythm } from '@/components/coach/season-plan/EvaluationRhythm'
 import { firstDateLine, rhythmOf, type EvalEvery } from '@/lib/evaluation'
@@ -103,20 +103,22 @@ export default function CoachSeasonPlan() {
   return (
     <div className="min-h-screen bg-ground pb-24">
       <div className={WIDE_COLUMN}>
-        {/* An edit screen has its own heading, and Cancel as its way out (TRAK-422: under the same trail, 20 px down). */}
         {/* View plan draws its own header (TRAK-845: Share only when there is something new to share). */}
         {shared && user && loaded && !editing && step === 0 ? null
-          : editing && (shared || loading) ? <CoachTrail className="mt-5" current={t('nav:seasonPlan')} />
+          // TRAK-982: an edit screen is an opened page too: one way back, to the season plan, and its own title.
+          : editing && (shared || loading) ? isPart(editing) && <PageTop title={t(PLAN_PARTS[editing])} pill={editing === 'reminder' && <OnlyYou />}
+            trail={<CoachTrail current={t(PLAN_PARTS[editing])} parents={[{ label: t('nav:seasonPlan'), href: '/coach/season-plan' }]} />}
+            below={editing !== 'reminder' && <p className="text-caption text-ink-3">{t('seasonPlan:changesWait')}</p>} />
           // TRAK-378: on a phone the avatar opens the side menu, where the squad picker is (TRAK-376).
           : <PageTop title={t('nav:seasonPlan')} trail={<CoachTrail current={t('nav:seasonPlan')} />}
             // TRAK-884: the shared pill's place while the plan loads (on a phone it's under the title).
-            pill={loading && step === 0 && <Bone className="h-[26px] w-36 rounded-full" />}
+            pill={loading && step === 0 && <span className="basis-full tablet:basis-auto"><Bone className="h-[26px] w-36 rounded-full" /></span>}
             below={loading ? step !== 0 && <span className="-mt-1"><BoneText className="w-32 text-caption" /></span> : squad && !failed && <p className="-mt-1 flex items-center gap-2 text-caption text-ink-3">
               <span>{sideMenu ? '' : `${squad}, `}{sharedOn ? t('seasonPlan:sharedOn', { day: shortDate(sharedOn) }) : season.plan ? t('seasonPlan:draft') : t('seasonPlan:notStarted')}</span>
               {!sharedOn && season.plan && <OnlyYou small />}</p>} />}
         {failed ? <LoadAlert title={t('seasonPlan:couldntLoadPlan')} onRetry={() => { if (!squad) coachSquad.retry(); else { season.retry(); void objectives.refetch() } }} />
           // TRAK-990: an edit screen waits for all it shows, so its report days and its choices don't come late.
-          : editing && (loading || (shared && user)) ? <div className="pt-4"><Arriving key={editing} waiting={loading} outline={<PlanEditOutline label={t('seasonPlan:loadingPlan')} part={editing} />}>
+          : editing && (loading || (shared && user)) ? <div><Arriving key={editing} waiting={loading} outline={<PlanEditOutline label={t('seasonPlan:loadingPlan')} part={editing} />}>
             {!loading && shared && user && squad && <PlanEdit part={editing} coachId={user.id} squad={squad} plan={shared} />}</Arriving></div>
           : loading ? (step === 0 ? <SeasonPlanOutline label={t('seasonPlan:loadingPlan')} className="pt-6 laptop:pt-8" />
             : <div className="grid gap-5"><StepperBones />{step === 1 ? <PositionsOutline label={t('seasonPlan:loadingPlan')} asking={false} />

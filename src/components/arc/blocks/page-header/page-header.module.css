@@ -39,7 +39,7 @@
 .barTitle { display: flex; min-width: 0; align-items: center; gap: 14px; }
 .barTitle > .title { min-width: 0; }
 /* One title line high, on the title's last line. */
-.barStatus { display: flex; flex: none; align-self: flex-end; align-items: center; height: calc(var(--text-3xl) * var(--leading-display)); }
+.barStatus { display: flex; flex: none; align-self: flex-end; align-items: center; height: calc(var(--size-title, 28px) * var(--leading-display)); }
 .barTall { height: auto; min-height: var(--ph-bar); top: calc(var(--ph-top) + var(--ph-bar) - var(--ph-row, var(--ph-bar))); }
 .barTall > .lead { grid-template-rows: 1fr var(--ph-bar); align-self: stretch; }
 .barTall > .lead > * { grid-area: 2 / 1; }
@@ -48,7 +48,8 @@
 .introDetails { padding-top: 0; }
 /* The Split button as tall as the header's other buttons. */
 .split > button { min-height: calc(var(--control-height-sm) - 2px); }
-.title { margin: 0; font-family: var(--font-display); font-size: var(--text-3xl); font-weight: 500; letter-spacing: var(--tracking-display); line-height: var(--leading-display); overflow-wrap: anywhere; }
+/* Trak (TRAK-982): the standard's page title, as INNER_TITLE in components/coach/PageTop.tsx. */
+.title { margin: 0; font-family: var(--font-display); font-size: var(--size-title, 28px); font-weight: 800; letter-spacing: -0.03em; line-height: var(--leading-display); overflow-wrap: anywhere; }
 .title:focus { outline: none; }
 .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; color: var(--text-muted); font-size: var(--text-xs); }
 .meta > * { display: inline-flex; align-items: center; gap: 6px; }
@@ -98,7 +99,6 @@
   .tabs { mask-image: linear-gradient(to right, #000 calc(100% - var(--ph-bleed, 0px)), transparent); }
   /* Trak (TRAK-852): at 16 px a side "Logistics, Game plan !, Evaluation" was 4 px wider than a 390 px phone's column. */
   .tab { padding: 0 12px; }
-  .title { font-size: var(--text-2xl); }
 }
 
 @media (prefers-reduced-motion: reduce) {

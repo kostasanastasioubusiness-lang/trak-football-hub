@@ -58,8 +58,10 @@ const PLACES: [prefix: string, screen: CoachScreen | null, title: PlaceName][] =
 const STEPPED_PAGES = ['/coach/season-plan']
 const within = (path: string, page: string) => path === page || path.startsWith(`${page}/`)
 
-/** Whether two paths are the same coach page: the same address, or two steps of one stepped page. */
-export const samePage = (a: string, b: string) => a === b || STEPPED_PAGES.some(page => within(a, page) && within(b, page))
+/** Whether two paths are the same coach page: the same address, or two steps of one stepped page. TRAK-982: a stepped
+ *  page's edit screens are opened from it, so they go back to it. */
+export const samePage = (a: string, b: string) => a === b || STEPPED_PAGES.some(page =>
+  within(a, page) && within(b, page) && within(a, `${page}/edit`) === within(b, `${page}/edit`))
 
 export function placeOf(path: string): { screen: CoachScreen | null; title: string } {
   const hit = PLACES.find(([prefix]) => path === prefix || path.startsWith(`${prefix}/`) || path.startsWith(`${prefix}?`))

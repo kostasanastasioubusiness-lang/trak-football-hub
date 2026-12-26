@@ -143,7 +143,7 @@ export default function ClubCoaches() {
 
   return (
     <ClubShell>
-      <ClubHeader club={clubName} coaches={coaches.length} />
+      <ClubHeader title={t('parked:tabCoaches')} club={clubName} coaches={coaches.length} />
 
       <SectionLabel>{t('parked:connectedCoaches')}</SectionLabel>
       <div className="mt-3 mb-6 space-y-3">

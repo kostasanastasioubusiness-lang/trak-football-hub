@@ -310,11 +310,9 @@ for (const [label, width, height, rail] of [
     expect((await profile.boundingBox())!.width).toBeGreaterThan(panel.width * 0.95)
     await page.waitForTimeout(600) // let the radar draw in for the screenshot
     await page.screenshot({ path: testInfo.outputPath(`coach-squad-${width}.png`) })
-    if (rail) await page.getByRole('button', { name: 'Back' }).click()
-    else {
-      await expect(page.getByRole('button', { name: 'Back' })).toHaveCount(0)
-      await page.getByRole('navigation', { name: 'Breadcrumb trail' }).getByRole('link', { name: 'Squad' }).click()
-    }
+    // TRAK-982: the trail is the one way back, in the top bar on a laptop.
+    await expect(page.getByRole('button', { name: 'Back' })).toHaveCount(0)
+    await page.getByRole('navigation', { name: /^Breadcrumb/ }).getByRole('link', { name: 'Squad' }).click()
     await expect(list).toBeVisible()
 
     // Each view opens in place: no Arc sheet, and no read the backend does not answer.

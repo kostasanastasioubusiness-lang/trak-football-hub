@@ -74,7 +74,8 @@ describe('TRAK-764: the Full report', () => {
     expect(within(full).getByText('Job: Stay wide and take on your full-back.')).toBeInTheDocument()
     expect(within(full).getByText('You have made the right wing yours this month.')).toBeInTheDocument()
     await waitFor(() => expect(wasOpened(me.id, me.id, 'report', 'ev-nov', '2026-11-30T09:00:00Z')).toBe(true))
-    expect(screen.getByRole('link', { name: 'Reports' })).toHaveAttribute('href', '/player/development/reports')
+    // TRAK-982: the outline has the way back too, so wait until it has faded out.
+    expect(await screen.findByRole('link', { name: 'Reports' })).toHaveAttribute('href', '/player/development/reports')
   }, 20_000)
 
   it("the story's last step opens it", async () => {

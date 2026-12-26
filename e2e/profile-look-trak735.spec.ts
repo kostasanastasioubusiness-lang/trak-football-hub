@@ -68,7 +68,7 @@ for (const [width, height, label] of [[1440, 900, 'laptop'], [1024, 768, 'small 
     // The card: the badge opens My card; the coach by name, never "Linked".
     await expect(page.getByText('Right wing, U16')).toBeVisible({ timeout: 15_000 })
     await expect(page.getByText('Crescent Park, Coach Luis Enrique, 2026/27')).toBeVisible()
-    const badge = page.getByRole('link', { name: 'My card' }).locator('[data-shirt="10"]')
+    const badge = page.getByRole('link', { name: 'My card' }).locator('[data-shirt="10"]').last() // TRAK-982: the header has the badge too
     await expect(badge).toHaveText('10')
     await expect(badge).toHaveCSS('font-family', /Big Shoulders/)
     expect((await badge.boundingBox())!.width).toBe(64)

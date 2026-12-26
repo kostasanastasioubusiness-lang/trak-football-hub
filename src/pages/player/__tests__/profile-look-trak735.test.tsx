@@ -74,7 +74,7 @@ describe("TRAK-735, TRAK-992: a player's Settings", () => {
     expect(within(list).queryByRole('link', { name: /Your parent/ })).toBeNull()
 
     // The card: the roster's shirt number (it opens My card), then name, position and squad, academy, coach and season.
-    expect(screen.getByRole('link', { name: 'My card' })).toHaveAttribute('href', '/player/card')
+    for (const badge of screen.getAllByRole('link', { name: 'My card' })) expect(badge).toHaveAttribute('href', '/player/card')
     expect(document.querySelector('[data-shirt="10"]')).not.toBeNull()
     expect(screen.getByText('Right wing, U16')).toBeInTheDocument()
     expect(await screen.findByText(/^Crescent Park, Coach Luis Enrique, /)).toBeInTheDocument()

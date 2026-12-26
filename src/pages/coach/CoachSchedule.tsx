@@ -21,7 +21,6 @@ import { squadName } from '@/lib/coach-week'
 import { askToEmailFamilies } from '@/lib/event-emails'
 import { useAuth } from '@/contexts/AuthContext'
 import { EventTodoSlot } from '@/components/coach/EventTodo'
-import { CoachMenuButton } from '@/components/coach/CoachFrame'
 import { ABOVE_TAB_BAR } from '@/components/coach/coach-frame-context'
 import { MobileShell, NavBar, LoadError } from '@/components/trak'
 import { QuickAdd } from '@/components/coach/QuickAdd'
@@ -64,7 +63,7 @@ import {
 } from '@/lib/event-edit'
 import { useNotedTrainings } from '@/components/coach/training/useTraining'
 import { currentLanguage, dateLocale, i18n, useLanguage } from '@/lib/i18n'
-import { PageTitle } from '@/components/coach/PageTop'
+import { PageTop } from '@/components/coach/PageTop'
 import { eventName, shownTitle } from '@/lib/event-title'
 import { OnlyYou } from '@/components/coach/games/OnlyYou'
 import { Alert } from '@/components/arc/alert/alert'
@@ -190,7 +189,7 @@ export default function CoachSchedule() {
   const navigate = useNavigate()
   // TRAK-275: a card's actions carry words only where the side menu shows (a laptop).
   const wide = useSideMenuScreen()
-  const { user, profile } = useAuth()
+  const { user } = useAuth()
   // TRAK-176: the squad picked; its events and the whole-roster ones show, and new ones are saved for it.
   const coachSquad = useCoachSquad(user?.id)
   // TRAK-305: All or one squad, as picked at the top of the frame (Imad, 24 Oct: never another squad's events hidden
@@ -519,33 +518,23 @@ export default function CoachSchedule() {
       {/* The season plan's pitch-ready look (TRAK-348, Tarek's 24 Nov mockup): one header with the squad and the
           drafts' state, bold bordered cards, and section headings with a coloured bar. The month stays on top at its
           compact size, so the picked day's events read straight under it on every screen. */}
+      {/* TRAK-376 (Imad, 5 Nov): on a phone the avatar opens the side menu, where the squad picker is. TRAK-564 (Tarek,
+          23 Nov) reverses TRAK-540: no back arrow on Events. TRAK-424: no "+" of its own; the frame's "+" adds an event,
+          on the day picked here (create-day.ts). */}
+      <PageTop title={t('nav:events')} pill={<>
+        <SquadBadge>{everySquad ? t('coachHome:allSquads') : squadName(coachSquad.squad)}</SquadBadge>
+        {/* TRAK-154: the drafts waiting are the box under the month; with none, this says so. */}
+        {/* TRAK-990: its place while the events load; on a phone it's a line under the title. */}
+        {loading && <Bone className="h-[26px] w-[122px] rounded-full" />}
+        {eventsOn && loaded && drafts.length === 0 && <StatusPill tone="done" on="page">{t('coachSchedule:allPublished')}</StatusPill>}
+      </>}>
+        {/* TRAK-162: the CSV import is parked; no coach is offered it. */}
+        {FIXTURE_IMPORT_ENABLED && <Button type="button" onClick={() => (parked ? comingSoon() : setSheet({ kind: 'import' }))}
+          aria-label={t('coachSchedule:importFixtures')} variant="secondary" className="arc">
+          <FileUp aria-hidden size={16} strokeWidth={2.25} />{wide && t('coachSchedule:importFixtures')}
+        </Button>}
+      </PageTop>
       <div className="grid gap-6 pb-28 sm:gap-7">
-
-        {/* Header. TRAK-422: the one page title, 20 px from the top like every coach page. */}
-        <header className="grid gap-3 pt-5">
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-            <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 self-start">
-              {/* TRAK-376 (Imad, 5 Nov): on a phone the avatar opens the side menu, where the squad picker is. */}
-              <CoachMenuButton name={profile?.full_name || t('nav:coach')} />
-              {/* TRAK-564 (Tarek, 23 Nov) reverses TRAK-540: no back arrow on Events; the avatar and the title start it. */}
-              <PageTitle>{t('nav:events')}</PageTitle>
-              <SquadBadge>{everySquad ? t('coachHome:allSquads') : squadName(coachSquad.squad)}</SquadBadge>
-              {/* TRAK-154: the drafts waiting are the box under the month; with none, this says so. */}
-              {/* TRAK-990: its place while the events load; on a phone it's a line under the title. */}
-              {loading && <Bone className="h-[26px] w-[122px] rounded-full" />}
-              {eventsOn && loaded && drafts.length === 0 && <StatusPill tone="done" on="page">{t('coachSchedule:allPublished')}</StatusPill>}
-            </div>
-            {/* TRAK-162: the CSV import is parked; no coach is offered it. */}
-            {FIXTURE_IMPORT_ENABLED && <div className="flex flex-wrap items-center gap-2.5">
-              <Button type="button" onClick={() => (parked ? comingSoon() : setSheet({ kind: 'import' }))}
-                aria-label={t('coachSchedule:importFixtures')} variant="secondary" className="arc">
-                <FileUp aria-hidden size={16} strokeWidth={2.25} />{wide && t('coachSchedule:importFixtures')}
-              </Button>
-            </div>}
-            {/* TRAK-424: no "+" of its own; the frame's "+" adds an event, on the day picked here (create-day.ts). */}
-          </div>
-        </header>
-
         {loadFailed && <LoadError what={t('coachSchedule:scheduleWhat')} onRetry={retry} retrying={retrying} />}
 
         {/* ── One column on every screen: the week on top, then any notice (TRAK-154's drafts to come, as the season

@@ -28,9 +28,12 @@ The same on every role. Pictures: [phone](pictures/page-header-phone.png), [lapt
 - One line of facts, then the tabs across the full width.
 - A tablet held upright adds a back arrow before the trail.
 
-The coach's match and training pages follow the laptop form since TRAK-975. The other pages and roles follow in
-TRAK-982. Until then: a coach page uses `PageTop`, and another role's page reuses that role's nearest header. Don't
-draw a new one.
+Every role follows this since TRAK-982. The pieces are in [Components](components.md) ("Page header"). Two things to
+know:
+
+- **The academy has no top bar yet.** Its opened pages show the arrow and the trail in the page on a laptop too.
+- **A flow of steps** (a self-reflection, an assessment) has the way back on its first step. From the second step
+  the way back is the step before.
 
 ## Tabs, segmented controls and chips
 

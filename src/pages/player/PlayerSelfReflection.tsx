@@ -11,7 +11,8 @@ import { Textarea } from '@/components/arc/textarea/textarea'
 import { SectionLabel } from '@/components/trak/standard/SectionLabel'
 import { ReflectionOutline, WelcomeOutline } from '@/components/player/PlayerOutlines'
 import { useFamilyFeatureState } from '@/components/trak/parked'
-import { useFamilyAcademy } from '@/components/trak/FamilyFrame'
+import { useFamilyAcademy, useOpenedPage } from '@/components/trak/FamilyFrame'
+import { BackTrail } from '@/components/trak/standard/BackTrail'
 import { PROGRESS_TONE } from '@/components/player/ObjectivePath'
 import { reportPath } from '@/components/player/SelfReflectionCard'
 import { FirstBadge } from '@/components/player/Badges'
@@ -25,6 +26,7 @@ import { AREA_WORD, youngSquad } from '@/lib/rating-areas'
 import { reportDate } from '@/lib/player-report'
 import { ANSWERS, YOUNG_ANSWERS, nextChoices, nextPeriod, reflectionDay, useJoining, useMyReflections, useSendReflection, type Band, type Joining,
   type ReflectionAnswers, OWN, answerWord } from '@/lib/self-reflection'
+import { useSideMenuScreen } from '@/lib/side-menu-screen'
 import { useTranslation } from '@/lib/i18n'
 import { listLine } from '@/lib/list-line'
 import { CARD_EDGE, TextButton } from '@/components/trak/standard'
@@ -70,6 +72,7 @@ function Question({ eyebrow, title, children }: { eyebrow?: string; title: strin
 function Flow({ plan, day, after, done }: { plan: Asker; day: string | null; after: { from: string; to: string } | null; done: string }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
+  const wide = useSideMenuScreen()
   const send = useSendReflection()
   const young = youngSquad(plan.squad)
   const joining = day === null
@@ -199,11 +202,11 @@ function Flow({ plan, day, after, done }: { plan: Asker; day: string | null; aft
 
   return <div className="grid gap-6">
     <div className="grid gap-2">
-      <div className="flex items-center justify-between gap-3">
-        <TextButton onClick={() => (at ? setAt(at - 1) : navigate(HOME))}
-          className="inline-flex min-h-11 items-center gap-1 text-body">
-          <ChevronLeft size={18} aria-hidden="true" />{t(at ? 'reflection:back' : 'reflection:home')}
-        </TextButton>
+      <div className="flex min-h-11 items-center justify-between gap-3">
+        {/* TRAK-982: the way back, as on every opened page; from the second question it is the question before. */}
+        {at ? <TextButton onClick={() => setAt(at - 1)} className="-ml-1.5 inline-flex min-h-11 items-center gap-1 text-body">
+          <ChevronLeft size={20} aria-hidden="true" />{t('reflection:back')}
+        </TextButton> : wide ? <span /> : <BackTrail current={t('reflection:yourReflection')} crumbs={[{ label: t('reflection:home'), href: HOME }]} />}
         <span className="text-caption text-ink-3">{t('reflection:stepOf', { n: at + 1, total: steps.length })}</span>
       </div>
       <div aria-hidden="true" className="grid gap-1" style={{ gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))` }}>
@@ -266,7 +269,8 @@ export default function PlayerSelfReflection() {
   const day = onJoining ? null : asked && /^\d{4}-\d{2}-\d{2}$/.test(asked) ? asked : reflectionDay(plan.data)
   const done = report ? reportPath(report) : HOME
   const sent = useMyReflections(day ? plan.data?.squad_player_id : undefined)
-  const shell = (flow: ReactNode) => <MobileShell><div className="arc grid gap-6 pb-4 laptop:pt-6">{flow}</div></MobileShell>
+  useOpenedPage(t('reflection:yourReflection'), { label: t('nav:home'), href: HOME })
+  const shell = (flow: ReactNode) => <MobileShell><div className="arc grid gap-6 pb-4 pt-1.5 laptop:pt-6">{flow}</div></MobileShell>
   // TRAK-990: with the switch off, or a read that failed, the page doesn't stay an outline.
   if (known && !idp) return <Navigate to={HOME} replace />
   if (onJoining) {

@@ -1,11 +1,9 @@
-import { useContext, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useParams, useNavigate } from 'react-router-dom'
 import { supabase } from '@/integrations/supabase/client'
 import { useAuth } from '@/contexts/AuthContext'
 import { MobileShell, BandPill, NavBar, LoadError } from '@/components/trak'
-import { BackTrail } from '@/components/trak/standard/BackTrail'
-import { INNER_TITLE } from '@/components/coach/PageTop'
-import { FamilyLook, useFrameTrail } from '@/components/trak/FamilyFrame'
+import { FamilyPage, FamilyPageOutline } from '@/components/trak/FamilyPage'
 import { MatchOutline } from '@/components/trak/FamilyOutlines'
 import { scoreToBand } from '@/lib/rating-engine'
 import { parentMatchHref } from '@/lib/parent-data'
@@ -18,31 +16,18 @@ import { Button } from '@/components/arc/button/button'
 import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
 import { CARD } from '@/components/trak/standard/SectionCard'
 
-/** TRAK-855: on a laptop the frame's top bar is the match's trail ("Events / vs …"), as an event page's; drawn once the
- *  match is known, so the bar never shows an empty title. */
-function FrameTrail({ title }: { title: string }) {
-  useFrameTrail(title)
-  return null
-}
-
-/** TRAK-855: the trail other pages have, on a phone; on a laptop it's in the top bar. */
-function MatchTrail({ role, title, heading = false }: { role: 'player' | 'parent'; title: string; heading?: boolean }) {
+/** TRAK-982: the page a match returns to, by name. */
+function useMatches(role: 'player' | 'parent') {
   const { t } = useTranslation()
-  const navigate = useNavigate()
-  const list = `/${role}/matches`
-  return <div className="mb-2 grid gap-1">
-    <BackTrail current={title} crumbs={[{ label: t(role === 'parent' ? 'nav:events' : 'nav:matches'), href: list,
-      onClick: click => { click.preventDefault(); navigate(list) } }]} />
-    {heading && <h1 className={INNER_TITLE}>{title}</h1>}
-  </div>
+  return { label: t(role === 'parent' ? 'nav:events' : 'nav:matches'), href: `/${role}/matches` }
 }
 
 /** TRAK-990: a match before it's in: its way back, then its cards. */
 export function MatchDetailLoading({ role }: { role: 'player' | 'parent' }) {
   const navigate = useNavigate()
-  const inTopBar = !!useContext(FamilyLook).trail
-  return <MobileShell>
-    <div className="pt-6 pb-24 space-y-3">{!inTopBar && <MatchTrail role={role} title="…" />}<MatchOutline /></div>
+  const from = useMatches(role)
+  return <MobileShell width="wide">
+    <div className="pb-24"><FamilyPageOutline from={from}><MatchOutline /></FamilyPageOutline></div>
     <NavBar role={role} activeTab={`/${role}/matches`} onNavigate={navigate} />
   </MobileShell>
 }
@@ -60,7 +45,7 @@ export default function PlayerMatchDetail({ role = 'player', limitedFor, playerU
   const { id } = useParams()
   const navigate = useNavigate()
   const { user } = useAuth()
-  const inTopBar = !!useContext(FamilyLook).trail
+  const from = useMatches(role)
   const ownerId = role === 'parent' ? playerUserId : user?.id
   // TRAK-289: a Games match has no rating; its coach's review is on the match's event page.
   const reviews = useReviews(ownerId)
@@ -125,14 +110,10 @@ export default function PlayerMatchDetail({ role = 'player', limitedFor, playerU
   })
 
   return (
-    <MobileShell>
-      <div className="pt-6 pb-24 space-y-3">
-        {/* TRAK-855: the trail other pages have, naming the match (it was a grey back square, the name under the score), then
-            the result on a plain white card (it had a grey glow and the date in capitals), the details under a heading, and
-            Season so far's tiles. */}
-        {/* TRAK-982: the way back names Matches (Events), and the match's name is the title under it. */}
-        {inTopBar ? <FrameTrail title={title} /> : <MatchTrail role={role} title={title} heading />}
-
+    <MobileShell width="wide">
+      {/* TRAK-855: the result on a plain white card, the details under a heading, and Season so far's tiles. TRAK-982: the
+          header every opened page has, so the way back names Matches (Events) and the match is the title. */}
+      <div className="pb-24"><FamilyPage title={title} from={from}><div className="space-y-3">
         <div className={CARD}>
           <div>
             <p className="text-caption text-ink-3">{formattedDate}</p>
@@ -191,8 +172,7 @@ export default function PlayerMatchDetail({ role = 'player', limitedFor, playerU
           ? <Link to={parentMatchHref(match)} state={{ matchId: match.id, childId: ownerId }}
               className="inline-flex min-h-11 items-center text-caption text-primary focus-visible:ring-2 focus-visible:ring-primary">{t('family:mdCoachAssessment')}</Link>
           : <p className="text-caption text-muted-foreground">{t('family:mdNoAssessment')}</p>)}
-
-      </div>
+      </div></FamilyPage></div>
       <NavBar role={role} activeTab={matchesPath} onNavigate={navigate} />
     </MobileShell>
   )

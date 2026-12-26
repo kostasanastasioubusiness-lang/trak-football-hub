@@ -22,6 +22,7 @@ import { trackEvent, startTimer } from '@/lib/telemetry'
 import { ChevronLeft } from 'lucide-react'
 import { useLocation } from 'react-router-dom'
 import { Stepper } from '@/components/arc/stepper/stepper'
+import { INNER_TITLE } from '@/components/coach/PageTop'
 import { CoachTrail } from '@/components/coach/CoachTrail'
 import { Button } from '@/components/arc/button/button'
 import { useCoachSquad } from '@/lib/coach-squad'
@@ -625,7 +626,7 @@ function CoachAssessmentForm({ preselectedPlayerId = '', openId = null, onDone }
         <CoachTrail current={t('coachAssess:assessment')} />
         {/* TRAK-982: a phone's way back names only the page it returns to, so the title sits under it; a laptop's top
             bar names the page. */}
-        <h1 className="text-card font-medium tracking-[-0.01em] text-ink laptop:sr-only">{t('coachAssess:assessment')}</h1>
+        <h1 className={`${INNER_TITLE} laptop:sr-only`}>{t('coachAssess:assessment')}</h1>
       </div>}
 
       {/* ---- scrollable content ---- */}

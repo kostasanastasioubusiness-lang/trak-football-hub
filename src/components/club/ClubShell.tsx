@@ -1,5 +1,8 @@
 import type { ReactNode } from 'react'
 import { ClubNavBar } from './ClubNavBar'
+import { Avatar } from '@/components/arc/avatar/avatar'
+import { PageTop } from '@/components/coach/PageTop'
+import { useAuth } from '@/contexts/AuthContext'
 import { useTranslation } from '@/lib/i18n'
 
 export function ClubShell({ children }: { children: ReactNode }) {
@@ -30,18 +33,22 @@ export function ClubCard({ children, className = '', style }: { children: ReactN
   )
 }
 
-export function ClubHeader({ club, coaches = 0 }: { club?: string; coaches?: number }) {
+/** The academy's tab pages have the one page header (TRAK-982): its mark and the page's name, and under it the academy and
+ *  what's known of it. Without `title` the page is the academy's own (Overview). `coaches`: null while it isn't known. */
+export function ClubHeader({ club, coaches, title, line }: { club?: string; coaches?: number | null; title?: string; line?: ReactNode }) {
   const { t } = useTranslation()
+  const { profile } = useAuth()
+  const name = club || t('parked:academy')
   return (
-    <div className="mb-6">
-      <h1 className="text-title" style={{ fontFamily: 'var(--t-font)', fontWeight: 400, color: 'rgb(var(--t-ink))' }}>
-        {club || t('parked:academy')}
-      </h1>
-      <div className="mt-3 flex gap-2">
+    <PageTop className="pt-0" title={title ?? name} mark={<span className="arc flex flex-none"><Avatar name={club || profile?.full_name || name} size="md" /></span>} below={<div className="grid gap-3">
+      {/* Its line is there before the academy's name is, so nothing under it moves. */}
+      {title && club !== undefined && <p className="min-h-5 text-caption text-ink-2">{club}</p>}
+      {line && <p className="text-caption text-ink-3">{line}</p>}
+      {coaches !== undefined && <div className="flex gap-2">
         <Pill label={t('parked:pilotActive')} accent />
-        <Pill label={t('parked:coachesCount', { count: coaches })} />
-      </div>
-    </div>
+        <Pill label={coaches === null ? t('parked:coachesUnknown') : t('parked:coachesCount', { count: coaches })} />
+      </div>}
+    </div>} />
   )
 }
 

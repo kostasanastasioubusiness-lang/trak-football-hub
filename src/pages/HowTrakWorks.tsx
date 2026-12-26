@@ -1,15 +1,15 @@
+import { useContext } from 'react'
 import { Navigate, useNavigate, useLocation } from 'react-router-dom'
 import { COACH_HOW_PATH } from '@/lib/coach-places'
-import { ArrowLeft } from 'lucide-react'
 import { MobileShell, NavBar } from '@/components/trak'
-import { familyH2 } from '@/components/trak/FamilyPage'
-import { useFrameTrail } from '@/components/trak/FamilyFrame'
+import { FamilyPage, familyH2 } from '@/components/trak/FamilyPage'
+import { InPlayerFrame } from '@/components/player/PlayerFrame'
 import { WhoCanSee } from '@/components/player/WhoCanSee'
 import { useAuth } from '@/contexts/AuthContext'
 import { BANDS, BAND_TEXT } from '@/lib/types'
 import { useTranslation } from '@/lib/i18n'
 import { bandWord } from '@/lib/band-words'
-import { CARD, IconButton } from '@/components/trak/standard'
+import { CARD } from '@/components/trak/standard'
 
 // TRAK-410: the page's words are in howTrakWorks.json; each band's line is band_<band>.
 type BandKey = 'exceptional' | 'good' | 'steady' | 'developing' | 'difficult'
@@ -29,26 +29,16 @@ export default function HowTrakWorks() {
   const { profile } = useAuth()
   const { t, i18n } = useTranslation()
   const role = profile?.role === 'coach' ? 'coach' : profile?.role === 'parent' ? 'parent' : 'player'
-  // TRAK-992: the page opens from a row of Settings (a parent's Profile), so a frame names it there and leads back.
-  const inFrame = useFrameTrail(t('howTrakWorks:title'), role === 'parent' ? '/parent/profile' : '/player/profile')
+  const framed = useContext(InPlayerFrame)
+  // TRAK-992: the page opens from a row of Settings (a parent's, or an older player's, Profile), and leads back there.
+  const from = profile?.role === 'club' ? { label: t('nav:settings'), href: '/settings' }
+    : { label: t(framed ? 'nav:settings' : 'nav:profile'), href: `/${role}/profile` }
   // TRAK-418: a coach has a page of their own; an old link or bookmark lands there.
   if (role === 'coach') return <Navigate to={COACH_HOW_PATH} replace />
 
   return (
-    <MobileShell>
-      {/* Top bar; a frame has its own. */}
-      {!inFrame && <div className="pt-3 pb-3 flex items-center gap-3">
-        <IconButton
-          onClick={() => navigate(-1)}
-          label={t('common:back')} kind="outlined" className="size-9">
-          <ArrowLeft size={14} />
-        </IconButton>
-        <span className="text-body font-medium text-ink" style={{ fontFamily: 'var(--t-font)' }}>
-          {t('howTrakWorks:title')}
-        </span>
-      </div>}
-
-      <div className={`pt-2 pb-6 space-y-4 ${inFrame ? 'laptop:pt-6' : ''}`}>
+    <MobileShell width="wide">
+      <FamilyPage title={t('howTrakWorks:title')} from={from}><div className="pb-6 space-y-4">
         {/* TRAK-992 (Imad, 22 Dec): a player reads who sees their Trak here, first. */}
         {role === 'player' && <div className="pb-2"><WhoCanSee /></div>}
         {/* Intro. TRAK-855 (P2c): each card's heading is a sentence-case h2, as the family pages' (familyH2). */}
@@ -111,7 +101,7 @@ export default function HowTrakWorks() {
               style={{ color: BAND_TEXT.Exceptional }}>{bandWord('Exceptional')}</span>{t('howTrakWorks:why4')}
           </p>
         </div>
-      </div>
+      </div></FamilyPage>
 
       <NavBar role={role} activeTab={location.pathname} onNavigate={navigate} />
     </MobileShell>

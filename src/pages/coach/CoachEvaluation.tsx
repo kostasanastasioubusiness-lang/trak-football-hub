@@ -129,8 +129,8 @@ export default function CoachEvaluation() {
   return (
     <div className="min-h-screen bg-ground pb-24">
       <div className={WIDE_COLUMN}>
-        {finding ? <div className="pt-5 pb-1"><CoachTrail current={t('nav:player')} parents={[{ label: t('seasonPlan:reports'), href: '/coach/evaluation' }]} /></div>
-          : openName ? <div className="pt-5 pb-1"><CoachTrail current={openName} parents={[{ label: t('seasonPlan:reports'), href: '/coach/evaluation' }]} /></div>
+        {finding ? <div className="flex h-14 items-center laptop:h-5"><CoachTrail current={t('nav:player')} parents={[{ label: t('seasonPlan:reports'), href: '/coach/evaluation' }]} /></div>
+          : openName ? <div className="flex h-14 items-center laptop:h-5"><CoachTrail current={openName} parents={[{ label: t('seasonPlan:reports'), href: '/coach/evaluation' }]} /></div>
           : <PageTop title={t('seasonPlan:reports')} trail={<CoachTrail current={t('seasonPlan:reports')} />} below={period} />}
         {body}
       </div>

@@ -3,7 +3,6 @@ import { Link, useLocation, useNavigate, useNavigationType, type Location } from
 import { BackTrail } from '@/components/trak/standard/BackTrail'
 import { placeOf, samePage, tabOf } from '@/lib/coach-places'
 import { historyIndex } from '@/lib/history-index'
-import { useTranslation } from '@/lib/i18n'
 
 /* TRAK-334 (Imad, 2 Nov, Matches round 2 item 1): "anything I click … is easy to go back to where I was before
    clicking". A coach page reached by clicking into something shows a trail at its top, where its back link was, on a
