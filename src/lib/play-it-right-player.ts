@@ -1,9 +1,9 @@
 import { useMemo, useSyncExternalStore } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { supabase } from '@/integrations/supabase/client'
-import { differenceInCalendarWeeks } from 'date-fns'
+import { differenceInCalendarWeeks, differenceInYears, parseISO } from 'date-fns'
 import { MOMENTS, PARTS, type Moment, type Part } from '@/lib/library/play-it-right'
-import { loadCurriculum } from '@/lib/library/curriculum'
+import { loadCurriculum, type Player } from '@/lib/library/curriculum'
 
 /* TRAK-776 (Stats and Development 3/6, index TRAK-773): Play It Right for players, in Development. The old weekly plan
    has 18 weeks, each on one part of the code (week 1 Commitment, 2 Behaviour and attitude, 3 Sportsmanship…, week 7
@@ -116,4 +116,32 @@ export function usePlayed(userId: string | undefined) {
   // Known, or not to be had for now (it failed, or there's no signal): what this visit played still counts.
   const ready = !saved.isPending || saved.fetchStatus === 'paused'
   return { played, markPlayed, ready }
+}
+
+const UNKNOWN: Player = { age: null, position: null }
+
+/** TRAK-1002: what decides which topics a player sees: their age, from the date of birth on their account (the
+ *  roster's), and whether a coach has them in goal on a squad. Not on file, or not to be had (it failed, or there's no
+ *  signal): the youngest's topics and no Goalkeeping. Undefined while it's read. */
+export function useTopicPlayer(userId: string | undefined): Player | undefined {
+  const facts = useQuery({
+    queryKey: ['play-it-right-player', userId],
+    enabled: !!userId,
+    staleTime: 5 * 60_000,
+    queryFn: async ({ signal }): Promise<Player> => {
+      const [details, squads] = await Promise.all([
+        supabase.from('player_details').select('date_of_birth').eq('user_id', userId!).abortSignal(signal).maybeSingle(),
+        supabase.from('squad_players').select('position').eq('linked_player_id', userId!).eq('status', 'active').abortSignal(signal),
+      ])
+      if (details.error) throw details.error
+      if (squads.error) throw squads.error
+      const born = details.data?.date_of_birth
+      return {
+        age: born ? differenceInYears(new Date(), parseISO(born)) : null,
+        position: squads.data.some(s => s.position === 'Goalkeeper') ? 'Goalkeeper' : null,
+      }
+    },
+  })
+  if (facts.data) return facts.data
+  return facts.isError || facts.fetchStatus === 'paused' ? UNKNOWN : undefined
 }

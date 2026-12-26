@@ -3,7 +3,6 @@ import { Bone, BoneEvents, BoneRows, BoneSection, BoneText, Outline } from '@/co
 import { BoneWeek } from '@/components/trak/FamilyOutlines'
 import { useTranslation } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
-import { ART } from '@/components/player/play-it-right/round'
 import { LessonBar, LessonBody } from '@/components/player/play-it-right/LessonScreen'
 import { CARD, CARD_EDGE } from '@/components/trak/standard/SectionCard'
 
@@ -125,13 +124,26 @@ export function MomentOutline() {
   </PageOutline>
 }
 
-/** A topic's start: the way back, its pixel player, its name, its idea, why it matters, Start. */
+/** A topic's card (TRAK-1017): the pixel player above the words on a phone, beside them on a laptop. */
+export const TOPIC_CARD = `${CARD_EDGE} grid overflow-hidden laptop:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]`
+export const TOPIC_ART = 'h-[230px] laptop:h-full laptop:min-h-[400px]'
+
+/** A topic's page (TRAK-1017): its card (the art; its area, name, idea, why it matters and Play), then what good looks
+ *  like. */
 export function TopicOutline() {
-  return <PageOutline className="max-w-[640px] gap-5 laptop:gap-5">
-    <span className="flex h-11 items-center"><BoneText className="w-28 text-body" /></span>
-    <Bone className={ART} /><Bone className="h-11 w-60" /><BoneText className="w-72 text-heading leading-snug" />
-    <span className="grid"><BoneText className="w-full text-body leading-snug" /><BoneText className="w-2/3 text-body leading-snug" /></span>
-    <Bone className="h-11 w-24 rounded-full" />
+  return <PageOutline>
+    <div className={TOPIC_CARD}>
+      <Bone className={`${TOPIC_ART} rounded-none`} />
+      <span className="grid content-center gap-3.5 p-5 laptop:p-6">
+        <span className="grid gap-2"><BoneText className="w-20 text-caption" /><Bone className="h-11 w-60" /></span>
+        <span className="grid"><BoneText className="w-full text-heading leading-snug" /><BoneText className="w-1/2 text-heading leading-snug laptop:hidden" /></span>
+        <span className="grid"><BoneText className="w-full text-body leading-snug" /><BoneText className="w-2/3 text-body leading-snug" /></span>
+        <Bone className="h-11 w-full rounded-full laptop:w-40" />
+      </span>
+    </div>
+    <BoneSection><div className={`${CARD} grid gap-3`}>
+      {['w-56', 'w-48', 'w-44'].map(w => <BoneText key={w} className={`${w} text-body leading-snug`} />)}
+    </div></BoneSection>
   </PageOutline>
 }
 

@@ -203,10 +203,10 @@ export function PlayerFrame() {
         <div className="flex flex-none items-center">{bell}</div>
       </header> : <header className="arc mx-auto flex trak-page items-end justify-between gap-3 px-5 pb-4 pt-3">
         <div className="min-w-0">
-          {page && <Link to={current.path} className="mb-1 inline-flex min-h-11 items-center gap-1 text-body font-medium text-ink-2 hover:text-ink">
-            <ChevronLeft size={18} aria-hidden="true" />{label(current)}
+          {page && <Link to={page.back?.to ?? current.path} className="mb-1 inline-flex min-h-11 items-center gap-1 text-body font-medium text-ink-2 hover:text-ink">
+            <ChevronLeft size={18} aria-hidden="true" />{page.back?.label ?? label(current)}
           </Link>}
-          <PageTitle>{title}</PageTitle>
+          {page?.back ? <h1 className="sr-only">{title}</h1> : <PageTitle>{title}</PageTitle>}
         </div>
         {right && <div className="flex flex-none items-center">{right}</div>}
       </header>}

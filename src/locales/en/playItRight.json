@@ -93,5 +93,15 @@
   "tellAdult": "Tell an adult you trust: a parent, your coach or another grown-up.",
   "atAcademy": "At your academy",
   "helpline": "Helpline",
-  "emergency": "Emergency number"
+  "emergency": "Emergency number",
+  "playTopic": "Play",
+  "playAgain": "Play again",
+  "finished": "Done",
+  "goodLooksLike": "What good looks like",
+  "areas": {
+    "tec": "Technical",
+    "tac": "Tactical",
+    "phy": "Physical",
+    "att": "Attitude"
+  }
 }

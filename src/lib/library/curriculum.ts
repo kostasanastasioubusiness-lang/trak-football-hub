@@ -73,6 +73,9 @@ export const loadCurriculum = (): Promise<Curriculum> =>
 
 export const topicById = (c: Curriculum, id: string | undefined) => c.topics.find(t => t.id === id)
 
+/** TRAK-1017: why a topic matters, without the idea's own words: some topics' why starts with the idea, or is it. */
+export const whyOnly = (topic: Topic) => topic.why.replace(topic.idea, '').replace(/\s+/g, ' ').trim()
+
 /** A round, with the topic it belongs to. */
 export function roundById(c: Curriculum, id: string | undefined): { topic: Topic; round: Round } | undefined {
   for (const topic of c.topics) {
@@ -98,6 +101,13 @@ export function weekOf(c: Curriculum, week: number) {
 /** The age the youngest topics are for: anyone younger, or with no date of birth on file, sees these. */
 const YOUNGEST = 8
 
+/** What decides the topics a player sees. */
+export interface Player { age: number | null; position: string | null }
+
 /** Whether a player sees a topic: from its age up, and Goalkeeping only as a goalkeeper (squad_players.position). */
-export const maySee = (topic: Topic, player: { age: number | null; position: string | null }) =>
+export const maySee = (topic: Topic, player: Player) =>
   topic.minAge <= Math.max(player.age ?? YOUNGEST, YOUNGEST) && (!topic.keepersOnly || player.position === 'Goalkeeper')
+
+/** TRAK-1002: a topic counts once every round but the practice is played. A safety topic never counts. */
+export const finished = (topic: Topic, played: ReadonlySet<string>) =>
+  !topic.alwaysOpen && topic.rounds.every(r => r.type === 'do' || played.has(r.id))

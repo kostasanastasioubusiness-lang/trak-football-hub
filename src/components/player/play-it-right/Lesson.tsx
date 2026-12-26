@@ -17,9 +17,11 @@ const GOAL = 1100
 const SCREEN = 'flex min-h-0 flex-1 flex-col'
 
 /** TRAK-1016: a topic's rounds, one at a time over the whole screen, then the end. It opens on the first round not
- *  played yet, or the first one when all are; a minute they are counting in comes before both (TRAK-1000). */
-export function Lesson({ topic, tacticalNote, contacts, played, markPlayed, onLeave }: {
+ *  played yet, or the first one when all are or it's played `again` (TRAK-1017); a minute they are counting in comes
+ *  before all of those (TRAK-1000). */
+export function Lesson({ topic, tacticalNote, contacts, played, markPlayed, onLeave, again = false }: {
   topic: Topic; tacticalNote: string; contacts: HelpContacts; played: ReadonlySet<string>; markPlayed: (id: string) => void; onLeave: () => void
+  again?: boolean
 }) {
   const { t } = useTranslation()
   const reduced = useReducedMotion()
@@ -27,7 +29,7 @@ export function Lesson({ topic, tacticalNote, contacts, played, markPlayed, onLe
   // rounds.length is the end. Chosen once, so saving a round doesn't move them on.
   const [at, setAt] = useState(() => {
     const counting = rounds.findIndex(r => minuteStarted(r.id) !== null)
-    return counting >= 0 ? counting : Math.max(0, rounds.findIndex(r => !played.has(r.id)))
+    return counting >= 0 ? counting : again ? 0 : Math.max(0, rounds.findIndex(r => !played.has(r.id)))
   })
   const [scoring, setScoring] = useState(false)
   // Each screen is a new one: its name has the focus.
