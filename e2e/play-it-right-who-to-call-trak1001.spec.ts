@@ -76,7 +76,7 @@ for (const [width, height, name] of [[360, 640, 'phone'], [1440, 900, 'laptop'],
     await page.screenshot({ path: `test-results/trak1001-${name}-help-top.png` })
     await check('help')
     expect(await calls.evaluateAll(links => links.map(a => a.getAttribute('href')))).toEqual(['tel:+302100000001', 'tel:00001', 'tel:112'])
-    await page.getByRole('button', { name: 'Start' }).click()
+    await page.getByRole('button', { name: 'Play' }).click()
     await expect(page.locator('#round-title')).toHaveText('Low for weeks')
     await page.waitForTimeout(400)
     await check('help-round')

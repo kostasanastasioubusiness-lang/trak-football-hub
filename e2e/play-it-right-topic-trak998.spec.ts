@@ -72,7 +72,7 @@ async function play(page: Page, id: string, press: (name: string) => Promise<voi
   await page.goto(`/player/development/play-it-right/topic/${id}`)
   await expect(page.getByRole('heading', { name: t.name, level: 2 })).toBeVisible({ timeout: 15_000 })
   await shot('0-start')
-  await press('Start')
+  await press('Play')
   for (const [i, round] of playable(t).entries()) {
     const title = page.locator('#round-title')
     await expect(title).toContainText(round.type === 'do' ? 'Now try it' : round.type === 'swipe' ? round.ask! : round.title ?? round.line!.split('___')[0])

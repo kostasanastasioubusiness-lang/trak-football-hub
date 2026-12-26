@@ -22,7 +22,7 @@ function backend(played: string[] = [], best: Record<string, number> = {}) {
   const sent: { p_round_id: string; p_best: number }[] = []
   server.use(
     table('profiles', [{ id: 'p', user_id: me.id, role: 'player', full_name: 'Bukayo Saka' }]),
-    table('player_details', [{ current_club: null, age_group: 'U16' }]),
+    table('player_details', [{ current_club: null, age_group: 'U16', date_of_birth: '2010-06-01' }]), // 16: every topic opens (TRAK-1017's age rule)
     table('squad_players', [{ id: 'sq-1000', coach_user_id: 'coach-1000', age_group: 'U16', status: 'active' }]),
     table('matches', []), table('coach_assessments', []), table('game_for_family', []), table('game_review_for_family', []),
     table('game_for_player', []), table('event_absences', []), table('report_for_player', []),
